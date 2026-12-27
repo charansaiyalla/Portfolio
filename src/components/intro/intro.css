@@ -1,0 +1,101 @@
+/* ---------------------------------------------------------------------------
+   Intro shell
+   ------------------------------------------------------------------------ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #080505;
+  transition: opacity 0.5s ease;
+}
+
+/* The backdrop matches the hero's, so fading it out reveals the hero
+   without a visible seam while the pieces fly. */
+.intro--leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Loader
+   ------------------------------------------------------------------------ */
+
+.loader {
+  display: grid;
+  gap: 12px;
+  width: min(280px, 68vw);
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  animation: loader-in 0.5s ease both;
+}
+
+.loader__meta {
+  display: flex;
+  justify-content: space-between;
+  color: #8a837d;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.loader__track {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  background: #1d1918;
+}
+
+.loader__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ff4b0b, #ff7900);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* The pieces take the bar's place the moment it breaks. */
+.intro--leaving .loader__track {
+  visibility: hidden;
+}
+
+@keyframes loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shatter canvas (above the intro and the page)
+   ------------------------------------------------------------------------ */
+
+.shatter {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Hidden in the same frame the real name appears (they look identical). */
+.shatter--handed-off {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    transition-duration: 0.4s;
+  }
+
+  .loader {
+    animation: none;
+  }
+}
