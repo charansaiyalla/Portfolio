@@ -1,0 +1,231 @@
+/* ---------------------------------------------------------------------------
+   About: introduction and interests on the left, the video of Charan at his
+   desk on the right, on the same near-black as the cinema bar.
+   ------------------------------------------------------------------------ */
+
+.about {
+  --about-text: #ede9e4;
+  --about-body: #aaa39d; /* 7.6:1 on the background */
+  --about-label: #8c847e; /* 5.5:1 */
+  --about-line: #1f1c1b;
+  --about-accent: #ff4b0b;
+  --about-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --about-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --about-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  padding: clamp(20px, 3vh, 36px) 0 clamp(56px, 8vh, 96px);
+  color: var(--about-text);
+  font-family: var(--about-sans);
+  /* Also the black the video is lifted to (scripts/prepare-about-video.py):
+     change both together. */
+  background: #080505;
+  /* Slides up over the homepage, which stays in place behind it. As tall as
+     its content, but never shorter than the screen below the navbar and the
+     bottom bar (which rises with it), so at the end of the page the homepage
+     never shows between them. Any room left over on short, wide screens is
+     shared above and below the content rather than left at the bottom. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--navbar-height) - var(--bar-bottom));
+  min-height: calc(100svh - var(--navbar-height) - var(--bar-bottom));
+  z-index: 1;
+  box-shadow: 0 -24px 48px rgb(0 0 0 / 0.18);
+}
+
+/* The homepage's content width and side margins. Text takes the larger
+   column; the illustration sits on the visual centre of the text. */
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  column-gap: clamp(40px, 5vw, 80px);
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+.about__content {
+  max-width: 640px;
+  padding-top: clamp(22px, 3vh, 30px);
+  border-top: 1px solid var(--about-line);
+}
+
+.about__label {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--about-label);
+  font-family: var(--about-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.about__index {
+  color: var(--about-accent);
+  letter-spacing: 0.06em;
+}
+
+/* Prominent, but a step below the homepage's "Backend Engineer". */
+.about__heading {
+  margin: 16px 0 clamp(22px, 3vh, 30px);
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.about__lead {
+  margin: 0 0 18px;
+  color: var(--about-text);
+  font-size: clamp(18px, 1.55vw, 21px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.about__text {
+  margin: 0;
+  color: var(--about-body);
+  font-size: clamp(15.5px, 1.1vw, 17px);
+  line-height: 1.75;
+}
+
+.about__text + .about__text {
+  margin-top: 14px;
+}
+
+.about__interests {
+  margin-top: 14px;
+}
+
+.about__closing {
+  margin: clamp(28px, 4vh, 36px) 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--about-accent);
+  color: var(--about-text);
+  font-size: clamp(15.5px, 1.1vw, 17px);
+  line-height: 1.7;
+}
+
+/* The video: its own proportions, never cropped or stretched. Its
+   background is the section's, so it needs no frame. 10% wider than its
+   column (spilling evenly into the space around it) and nudged right, so it
+   sits about the centre of the screen's right half. */
+.about__figure {
+  margin: 0;
+  justify-self: center;
+  width: 110%;
+  max-width: 506px;
+  translate: clamp(0px, 2.5vw, 44px) 0;
+}
+
+/* The video in a frame of the section's own colour: "lighten" lifts
+   anything darker than it (the video's black and its compression noise) to
+   exactly that colour, so no rectangle shows around him. */
+.desk {
+  background: #080505;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.desk__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 608 / 656;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* ---- Entrance: a gentle fade and rise, staggered, once ------------------- */
+
+.about__reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.7s ease calc(var(--step, 0) * 70ms),
+    transform 0.8s var(--about-ease) calc(var(--step, 0) * 70ms);
+}
+
+.about__figure.about__reveal {
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.9s ease 0.15s,
+    transform 1.1s var(--about-ease) 0.15s;
+}
+
+.about[data-in-view] .about__reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__reveal,
+  .about__figure.about__reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---- Tablet: narrower columns, then stacked ------------------------------ */
+
+@media (width < 1200px) {
+  .about__inner {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 56px);
+  }
+}
+
+/* Not enough room beside the text and the scroll gauge to enlarge it. */
+@media (width < 1280px) {
+  .about__figure {
+    width: 100%;
+    max-width: 460px;
+    translate: none;
+  }
+}
+
+/* Below this the image column gets too narrow beside the text: text first,
+   then the illustration, centred. */
+@media (width < 900px) {
+  .about__inner {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(40px, 7vw, 56px);
+  }
+
+  .about__content {
+    justify-self: center;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .about__figure {
+    justify-self: center;
+    width: 100%;
+    max-width: min(440px, 88vw);
+    translate: none;
+  }
+}
+
+@media (width < 768px) {
+  .about {
+    padding: 32px 0 64px;
+  }
+
+  .about__inner {
+    padding: 0 24px;
+  }
+
+  .about__heading {
+    margin-bottom: 20px;
+  }
+}
+
+@media (width < 480px) {
+  .about__figure {
+    max-width: min(396px, 100%);
+  }
+}

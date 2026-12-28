@@ -1,23 +1,20 @@
+import { AboutSection } from '../about/AboutSection';
 import { HeroSection } from '../hero/HeroSection';
 import './main.css';
 
 interface MainScreenProps {
   /** True while the intro still covers the screen. */
   inert?: boolean;
-  /** True once the name has formed; the rest of the hero then appears. */
+  /** True once the intro has handed over; the hero becomes interactive. */
   revealed: boolean;
-  /** True once the intro's pieces have formed the hero name. */
-  nameVisible: boolean;
 }
 
-/**
- * The page revealed after the intro. Later sections (projects, about…)
- * are added here below the hero.
- */
-export function MainScreen({ inert, revealed, nameVisible }: MainScreenProps) {
+/** The page revealed after the intro. Later sections are added here. */
+export function MainScreen({ inert, revealed }: MainScreenProps) {
   return (
     <main className="main-screen" inert={inert}>
-      <HeroSection revealed={revealed} nameVisible={nameVisible} />
+      <HeroSection revealed={revealed} />
+      <AboutSection />
     </main>
   );
 }

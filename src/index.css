@@ -12,13 +12,71 @@ body,
 }
 
 html {
-  /* Matches the intro's darkest tone so there is no flash before React mounts. */
-  background: #080505;
-  color-scheme: dark;
+  /* The intro's and homepage's white, so there is no flash before React mounts. */
+  background: #ffffff;
+  color-scheme: light;
+  /* The page's own scroll gauge (ScrollProgress) replaces the browser's
+     scrollbar; scrolling itself is unchanged. */
+  scrollbar-width: none;
 }
 
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* In-page jumps (anchor links, focus moves) glide rather than snap. Wheel,
+   trackpad and touch scrolling are unaffected. The navbar and scroll gauge
+   use their own eased scroll (utils/smoothScroll). */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Cursor: a small, sharp arrowhead in the site's near-black with a hairline
+   white edge (visible on the white page and the black bars); the same shape
+   in the accent orange over anything clickable. Text fields keep the I-beam. */
+:root {
+  --cursor-default: url('./assets/cursor/arrow.svg') 2 2, auto;
+  --cursor-link: url('./assets/cursor/arrow-link.svg') 2 2, pointer;
+}
+
+html {
+  cursor: var(--cursor-default);
+}
+
+a,
+button,
+summary,
+label[for],
+select,
+[role='button'] {
+  cursor: var(--cursor-link);
+}
+
+input:not([type='button'], [type='submit'], [type='checkbox'], [type='radio']),
+textarea,
+[contenteditable='true'] {
+  cursor: text;
+}
+
+:disabled {
+  cursor: var(--cursor-default);
+}
+
+/* "clip", not "hidden": it never makes the body a scroll box of its own.
+   With "hidden", locking the page's scroll during the intro gave the body
+   a 15px scrollbar behind it, so the homepage was laid out narrower and
+   shifted sideways the moment the intro ended. Its scrollbar is hidden too,
+   like the page's, so the width never changes. */
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
+  scrollbar-width: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }

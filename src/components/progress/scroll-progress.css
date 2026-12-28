@@ -1,0 +1,102 @@
+/* ---------------------------------------------------------------------------
+   Scroll progress: a slim vertical gauge on the right edge, in the site's
+   accent, that also works as the page's scrollbar (click or drag). The track
+   is mid-grey so it reads on both the white hero and the dark sections.
+   ------------------------------------------------------------------------ */
+
+.scroll-progress {
+  --progress: 0;
+  --sp-accent: #ff4b0b;
+  --sp-track: rgb(128 124 120 / 0.3);
+  --sp-track-hover: rgb(128 124 120 / 0.5);
+  --sp-height: clamp(120px, 26vh, 220px);
+
+  position: fixed;
+  top: 50%;
+  right: clamp(8px, 1.4vw, 22px);
+  /* Above the page and the hero's bars, below the navbar (12) and its menu. */
+  z-index: 11;
+  opacity: 0;
+  transform: translate3d(8px, -50%, 0);
+  transition:
+    opacity 0.5s ease 0.6s,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s;
+  pointer-events: none;
+}
+
+.scroll-progress[data-visible] {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+}
+
+/* A comfortable invisible hit area around the 2px track. */
+.scroll-progress__hit {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding-block: 10px;
+  cursor: var(--cursor-link);
+  touch-action: none;
+  user-select: none;
+}
+
+.scroll-progress[data-visible] .scroll-progress__hit {
+  pointer-events: auto;
+}
+
+.scroll-progress[data-dragging] .scroll-progress__hit {
+  cursor: var(--cursor-link);
+}
+
+.scroll-progress__track {
+  position: relative;
+  width: 2px;
+  height: var(--sp-height);
+  border-radius: 2px;
+  background: var(--sp-track);
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.scroll-progress__hit:hover .scroll-progress__track,
+.scroll-progress[data-dragging] .scroll-progress__track {
+  width: 4px;
+  background: var(--sp-track-hover);
+}
+
+.scroll-progress__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sp-accent);
+  transform: scaleY(var(--progress));
+  transform-origin: top;
+}
+
+.scroll-progress__head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sp-accent);
+  box-shadow: 0 0 0 3px rgb(255 75 11 / 0.18);
+  transform: translate3d(-50%, calc(var(--progress) * var(--sp-height) - 50%), 0) scale(var(--head-scale, 1));
+  transition: box-shadow 0.2s ease;
+  cursor: var(--cursor-link);
+}
+
+.scroll-progress__hit:hover .scroll-progress__head,
+.scroll-progress[data-dragging] .scroll-progress__head {
+  --head-scale: 1.4;
+
+  box-shadow: 0 0 0 4px rgb(255 75 11 / 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    transition: opacity 0.3s ease;
+  }
+}

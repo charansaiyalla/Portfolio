@@ -1,101 +1,290 @@
 /* ---------------------------------------------------------------------------
-   Intro shell
+   Intro: an opening title sequence in the site's cinema frame. Two panels
+   of the navbar's near-black meet along a thin line that fills with the
+   accent orange; once loaded, the screen splits along it. The top panel
+   lifts away and the bottom one settles into the homepage's name bar
+   (hero.css), so the name lands exactly where the bar shows it.
    ------------------------------------------------------------------------ */
 
 .intro {
+  --intro-bg: #080505; /* the navbar's, the name bar's and About's black */
+  --intro-ink: #ede9e4; /* the name bar's off-white */
+  --intro-muted: #8c847e;
+  --intro-line: #2a2423;
+  --intro-accent: #ff4b0b;
+  --intro-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --intro-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --intro-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  /* The band the name sits in: the name bar's height, so it lands on it.
+     Screens without a name bar get a band of their own (below). */
+  --intro-band: var(--bar-bottom);
+  --intro-name-size: clamp(24px, min(calc(var(--bar-bottom) * 0.36), 6.4vw), 76px);
+
   position: fixed;
   inset: 0;
   z-index: 10;
   overflow: hidden;
-  background: #080505;
-  transition: opacity 0.5s ease;
+  color: var(--intro-ink);
+  font-family: var(--intro-sans);
 }
 
-/* The backdrop matches the hero's, so fading it out reveals the hero
-   without a visible seam while the pieces fly. */
-.intro--leaving {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.intro__stage {
+.intro__panel {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  left: 0;
+  right: 0;
+  background: var(--intro-bg);
+  transition: transform 1s var(--intro-ease);
 }
 
-/* ---------------------------------------------------------------------------
-   Loader
-   ------------------------------------------------------------------------ */
-
-.loader {
-  display: grid;
-  gap: 12px;
-  width: min(280px, 68vw);
-  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-  animation: loader-in 0.5s ease both;
-}
-
-.loader__meta {
+/* One pixel taller, overlapping the bottom panel, so no hairline of the
+   page shows through at the seam. */
+.intro__panel--top {
+  top: 0;
+  height: calc(50% + 1px);
   display: flex;
-  justify-content: space-between;
-  color: #8a837d;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.intro__panel--bottom {
+  top: 50%;
+  height: 50%;
+}
+
+/* ---- Top half: monogram, label and counter on the line ------------------ */
+
+.intro__row {
+  width: min(1200px, 100% - 2 * clamp(20px, 5vw, 64px));
+  margin: 0 auto;
+}
+
+.intro__row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  padding-bottom: 14px;
+  animation: intro-fade 0.6s ease 0.15s both;
+}
+
+.intro__logo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.intro__logo span {
+  color: var(--intro-accent);
+}
+
+.intro__label,
+.intro__count {
+  color: var(--intro-muted);
+  font-family: var(--intro-mono);
   font-size: 11px;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-.loader__track {
-  position: relative;
-  height: 3px;
-  overflow: hidden;
-  background: #1d1918;
+/* Tabular digits, so the number never shifts as it counts. */
+.intro__count {
+  justify-self: end;
+  color: var(--intro-ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.loader__fill {
+/* On the seam, at the top edge of the bottom half, so it travels with it
+   when the screen splits (and its glow spills onto the page opening
+   above). As wide as the content while loading. */
+.intro__line {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #ff4b0b, #ff7900);
+  top: -0.5px;
+  left: 50%;
+  z-index: 1;
+  width: min(1200px, 100% - 2 * clamp(20px, 5vw, 64px));
+  height: 1px;
+  background: var(--intro-line);
+  translate: -50% 0;
+}
+
+/* The progress: a soft, glowing accent line, filling in step with the
+   name (IntroScreen.tsx). */
+.intro__fill {
+  position: absolute;
+  inset: -0.5px 0;
+  background: var(--intro-accent);
+  box-shadow: 0 0 10px 1px rgb(255 75 11 / 0.6);
+  filter: blur(0.5px);
   transform: scaleX(0);
   transform-origin: left center;
 }
 
-/* The pieces take the bar's place the moment it breaks. */
-.intro--leaving .loader__track {
-  visibility: hidden;
+/* ---- Bottom half: the name ---------------------------------------------- */
+
+/* The name bar's own type, size and centring (hero.css), in a band of the
+   bar's height at the top of the panel. */
+.intro__name {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  height: var(--intro-band);
+  margin: 0;
+  font-size: var(--intro-name-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
 
-@keyframes loader-in {
+/* Letters rise into place one after another, coming into focus. Laid out
+   exactly like the name bar's letters (common/Letters.tsx), which this
+   name lands on. */
+.intro__char {
+  display: inline-block;
+  /* Timing set by IntroScreen.tsx, so the last letter lands exactly as the
+     progress reaches 100%. */
+  animation: intro-rise var(--rise-duration) cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--rise-start) + var(--i) * var(--rise-stagger)) both;
+}
+
+/* The accent dot lands when loading reaches 100%. */
+.intro__dot {
+  display: inline-block;
+  color: var(--intro-accent);
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 50% 85%;
+}
+
+.intro--complete .intro__dot {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.45s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(6px);
+  }
+}
+
+@keyframes intro-fade {
   from {
     opacity: 0;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Shatter canvas (above the intro and the page)
-   ------------------------------------------------------------------------ */
+/* ---- The split ---------------------------------------------------------- */
 
-.shatter {
-  position: fixed;
-  inset: 0;
-  z-index: 11;
+/* Everything but the name fades as the panels start to move. */
+.intro--leaving .intro__row {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* The line becomes the cut, glowing on the edges of both halves: it
+   stretches across the screen and, as the halves part, each edge carries a
+   medium glow that fades gradually, gone exactly as they settle (the
+   split's 1s, so no extra time). */
+.intro__edge {
+  position: absolute;
+  bottom: 0.5px;
+  left: 50%;
+  width: min(1200px, 100% - 2 * clamp(20px, 5vw, 64px));
+  height: 1px;
+  background: var(--intro-accent);
+  opacity: 0;
+  translate: -50% 0;
+}
+
+.intro--leaving .intro__line,
+.intro--leaving .intro__edge {
   width: 100%;
-  height: 100%;
-  pointer-events: none;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Hidden in the same frame the real name appears (they look identical). */
-.shatter--handed-off {
-  visibility: hidden;
+.intro--leaving .intro__fill,
+.intro--leaving .intro__edge {
+  animation: intro-edge-glow 1s cubic-bezier(0.5, 0, 0.75, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .intro {
-    transition-duration: 0.4s;
+/* The line's grey track is already covered by the fill; only the glowing
+   accent shows on the edges. */
+.intro--leaving .intro__line {
+  background: transparent;
+}
+
+/* From the loading glow up to a medium glow as the cut opens, then
+   gradually down to nothing as the halves settle. */
+@keyframes intro-edge-glow {
+  from {
+    opacity: 1;
+    box-shadow: 0 0 10px 1px rgb(255 75 11 / 0.6);
   }
 
-  .loader {
+  14% {
+    opacity: 1;
+    box-shadow: 0 0 26px 5px rgb(255 75 11 / 0.7);
+  }
+
+  to {
+    opacity: 0;
+    box-shadow: 0 0 6px 0 rgb(255 75 11 / 0);
+  }
+}
+
+.intro--leaving .intro__panel--top {
+  transform: translateY(-100%);
+}
+
+/* Down until only the band, with the name, shows: the name bar. */
+.intro--leaving .intro__panel--bottom {
+  transform: translateY(calc(100% - var(--intro-band)));
+}
+
+/* Narrow and portrait screens have no name bar (hero.css): the name gets a
+   band of its own, and the whole bottom half leaves with the top. */
+@media (max-width: 767px), (max-aspect-ratio: 9/10) {
+  .intro {
+    --intro-band: 120px;
+    --intro-name-size: clamp(30px, 9vw, 48px);
+  }
+
+  .intro--leaving .intro__panel--bottom {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 520px) {
+  .intro__label {
+    display: none;
+  }
+
+  .intro__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Reduced motion: no rising letters or split; the intro simply fades. */
+@media (prefers-reduced-motion: reduce) {
+  .intro__row,
+  .intro__char {
     animation: none;
+  }
+
+  .intro {
+    transition: opacity 0.35s ease;
+  }
+
+  .intro--leaving {
+    opacity: 0;
+  }
+
+  .intro--leaving .intro__panel--top,
+  .intro--leaving .intro__panel--bottom {
+    transform: none;
   }
 }

@@ -1,49 +1,51 @@
 /* ---------------------------------------------------------------------------
-   Hero section: tokens & frame
+   Homepage hero: light editorial layout. Full-stack | portrait | AI / ML.
    ------------------------------------------------------------------------ */
 
+/* Cinematic frame: the slim navbar on top and a black bar along the bottom,
+   as tall as a 2.39:1 letterbox bar (never thinner than the navbar). The
+   bottom bar sits on top of the next section. Phones and portrait screens
+   have no bottom bar (below). */
+:root {
+  --cinema-ratio: 2.39;
+  --bar-bottom: max(var(--navbar-height), calc((100svh - 100vw / var(--cinema-ratio)) / 2));
+  --bar-bg: #080505; /* the About section's black, so the seam is invisible */
+}
+
 .hero {
-  --hero-bg: #080505;
-  --hero-surface: #111111;
-  --hero-surface-2: #171717;
-  --hero-border: #242424;
-  --hero-border-soft: #1b1b1b;
-  --hero-accent: #ff4b0b;
-  --hero-accent-2: #ff7900;
-  --hero-crimson: #580b0b;
-  --hero-text: #ede9e4;
-  --hero-muted: #958e88;
-  --hero-faint: #625c57;
+  --hero-bg: #ffffff;
+  --hero-ink: #1b1b1b;
+  --hero-body: #6e6a66;
   --hero-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --hero-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --hero-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  /* Centre the content in the space below the fixed navbar (navbar.css). */
-  padding-top: var(--navbar-height, 0px);
+  --picture-h: calc(100svh - var(--navbar-height) - var(--bar-bottom));
+
+  /* The portrait's size drives the whole layout. It never gets taller than
+     the picture allows, so it stands on the bottom bar. */
+  --portrait-ratio: calc(995 / 1400);
+  --portrait-w: min(64vw, 920px, calc((var(--picture-h) - var(--top-gap)) / var(--portrait-ratio)));
+  --portrait-h: calc(var(--portrait-w) * var(--portrait-ratio));
+  /* Width kept clear for the face and hair, between the two text columns. */
+  --face-w: calc(var(--portrait-w) * 0.47);
+  /* Space above the portrait's top edge. */
+  --top-gap: clamp(16px, 4vh, 48px);
+
+  /* Fills the screen and stays put while the next section (About) scrolls up
+     over it. */
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
-  color: var(--hero-text);
-  font-family: var(--hero-sans);
+  padding-top: var(--navbar-height);
   background: var(--hero-bg);
+  color: var(--hero-ink);
+  color-scheme: light;
+  font-family: var(--hero-sans);
 }
 
-.hero__inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
-  align-items: center;
-  gap: clamp(40px, 5.5vw, 104px);
-  width: 100%;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: clamp(40px, 7vh, 88px) clamp(20px, 5.5vw, 96px);
-}
-
-.visually-hidden {
+.hero__sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -55,855 +57,367 @@
   border: 0;
 }
 
-/* Entrance: once the name has formed, everything else rises in, staggered. */
-.hero-reveal {
-  opacity: 0;
-  transform: translate3d(0, 16px, 0);
+.hero__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--face-w) minmax(0, 1fr);
+  max-width: 1200px;
+  height: var(--picture-h);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
 }
 
-.hero--revealed .hero-reveal {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.8s ease,
-    transform 0.9s var(--hero-ease);
-  transition-delay: calc(120ms + var(--reveal-order, 0) * 70ms);
+/* Centred, standing on the bottom bar. */
+.hero__portrait {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--portrait-w);
+  transform: translateX(-50%);
 }
 
-/* ---------------------------------------------------------------------------
-   Left column: identity
-   ------------------------------------------------------------------------ */
-
-.hero-content {
-  min-width: 0;
-  /* The name sizes itself to this column (cqi units below). */
+.hero__side {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  /* Both headings start at the same height, just below eye level (the eyes
+     sit 41% of the way down the portrait). */
+  margin-top: calc(var(--picture-h) - var(--portrait-h) * 0.57);
   container-type: inline-size;
 }
 
-.hero-content__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+/* The same space towards the face on both sides, so both columns are the
+   same width and their headings the same size. */
+.hero__side--fullstack {
+  grid-column: 1;
+  padding-right: clamp(0px, 1.5vw, 20px);
+}
+
+.hero__side--aiml {
+  grid-column: 3;
+  padding-left: clamp(0px, 1.5vw, 20px);
+}
+
+.hero__heading {
   margin: 0;
-  color: var(--hero-accent-2);
-  font-family: var(--hero-mono);
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.26em;
-}
-
-.hero-content__eyebrow::before {
-  content: '';
-  width: 32px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.8;
-}
-
-/* "CHARAN SAI YALLA" is ~8.84em wide, so 11cqi keeps it on one line inside
-   its column at every width (≈97% of the column at most). */
-.hero-content__name {
-  margin: 0.32em 0 0.26em;
-  font-size: min(5.6rem, 11cqi);
-  white-space: nowrap;
-  font-weight: 760;
-  line-height: 0.94;
+  /* One line each, the same size on both sides: sized to the column so the
+     longer heading fits, never larger than 3.4rem. */
+  font-size: min(3.4rem, 8cqi);
+  font-weight: 600;
+  line-height: 1.05;
   letter-spacing: -0.035em;
-  color: var(--hero-text);
-}
-
-/* Hidden (but laid out) while the intro's pieces fly in to form it. It then
-   appears in the same frame the intro canvas, showing identical letters,
-   disappears, so there is no fade and no visible change. */
-.hero-content__name--waiting {
-  opacity: 0;
-}
-
-.hero-content__title {
-  margin: 0;
-  color: var(--hero-text);
-  font-family: var(--hero-mono);
-  font-size: clamp(12.5px, 1vw, 14px);
-  font-weight: 500;
-  letter-spacing: 0.2em;
-}
-
-.hero-content__title-mark {
-  margin-right: 0.8em;
-  color: var(--hero-accent);
-  letter-spacing: 0;
-}
-
-.hero-content__description {
-  max-width: 54ch;
-  margin: 1.6rem 0 2.1rem;
-  color: var(--hero-muted);
-  font-size: clamp(15px, 1.12vw, 17px);
-  line-height: 1.7;
-}
-
-.hero-content__label {
-  margin: 0 0 0.85rem;
-  color: #8c847e; /* 5.5:1 on the hero background */
-  font-family: var(--hero-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.hero-content__skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: 560px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-content__skill {
-  padding: 6px 11px;
-  border: 1px solid var(--hero-border);
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.015);
-  color: #d3cdc7;
-  font-family: var(--hero-mono);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.hero-content__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 2.25rem;
-}
-
-.hero-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 22px;
-  border-radius: 8px;
-  font-family: var(--hero-mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-decoration: none;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s var(--hero-ease);
-}
-
-.hero-button:focus-visible {
-  outline: 2px solid var(--hero-accent-2);
-  outline-offset: 3px;
-}
-
-.hero-button--primary {
-  border: 1px solid var(--hero-accent);
-  background: var(--hero-accent);
-  color: #0b0605;
-}
-
-.hero-button--primary:hover {
-  background: #ff6022;
-  box-shadow: 0 12px 32px -14px rgb(255 75 11 / 0.65);
-  transform: translateY(-1px);
-}
-
-.hero-button--secondary {
-  border: 1px solid #3a3634;
-  background: transparent;
-  color: var(--hero-text);
-}
-
-.hero-button--secondary:hover {
-  border-color: var(--hero-accent-2);
-  color: var(--hero-accent-2);
-}
-
-.hero-button--secondary[aria-disabled='true'] {
-  border-color: #2a2725;
-  color: var(--hero-faint);
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
-}
-
-.hero-content__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
-  max-width: 560px;
-  margin-top: 2.5rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--hero-border-soft);
-}
-
-.hero-content__social {
-  display: flex;
-  gap: 22px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A 44px-tall tap target; the negative margins keep the 16px row height,
-   so the links look and sit exactly as before. */
-.hero-content__social a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-block: -14px;
-  color: var(--hero-muted);
-  font-size: 13.5px;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.hero-content__social a:hover {
-  color: var(--hero-text);
-}
-
-.hero-content__social a:focus-visible {
-  outline: 2px solid var(--hero-accent-2);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-/* ---------------------------------------------------------------------------
-   Right column: code panel (one window, two views)
-   ------------------------------------------------------------------------ */
-
-.hero__panel {
-  min-width: 0;
-}
-
-.code-panel {
-  position: relative;
-}
-
-.editor {
-  overflow: hidden;
-  border: 1px solid #232323;
-  border-radius: 14px;
-  background: var(--hero-surface);
-  box-shadow:
-    0 40px 100px -40px rgb(0 0 0 / 0.9),
-    0 0 0 1px rgb(255 75 11 / 0.025);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.editor__titlebar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  height: 52px;
-  padding: 0 10px 0 16px;
-  border-bottom: 1px solid #202020;
-  background: var(--hero-surface-2);
-}
-
-.editor__dots {
-  display: flex;
-  gap: 7px;
-}
-
-.editor__dots span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #323030;
-}
-
-.editor__tab {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 8px;
-  min-width: 0;
-  padding: 6px 12px;
-  border: 1px solid #262626;
-  border-radius: 6px;
-  background: var(--hero-surface);
-  color: #ddd7d1;
-  font-family: var(--hero-mono);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.editor__tab-icon {
-  color: var(--hero-accent-2);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.editor__toolbar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-/* Code / Run: the panel's only two controls. A highlight slides under
-   whichever view is showing. */
-.editor__modes {
-  --modes-pad: 3px;
-  --modes-gap: 4px;
-  --mode-width: 80px;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, var(--mode-width));
-  gap: var(--modes-gap);
-  padding: 3px;
-  border: 1px solid #262626;
-  border-radius: 9px;
-  background: #0e0e0e;
-}
-
-.editor__modes::before {
-  content: '';
-  position: absolute;
-  top: var(--modes-pad);
-  bottom: var(--modes-pad);
-  left: var(--modes-pad);
-  width: calc((100% - 2 * var(--modes-pad) - var(--modes-gap)) / 2);
-  border: 1px solid #2e2e2e;
-  border-radius: 6px;
-  background: #1f1f1f;
-  transition:
-    transform 0.38s var(--hero-ease),
-    background-color 0.3s ease,
-    border-color 0.3s ease;
-}
-
-.code-panel[data-view='output'] .editor__modes::before {
-  border-color: var(--hero-accent);
-  background: var(--hero-accent);
-  transform: translateX(calc(100% + var(--modes-gap)));
-}
-
-.code-panel[data-view='output'][data-status='compiling'] .editor__modes::before,
-.code-panel[data-view='output'][data-status='rendering'] .editor__modes::before {
-  border-color: #4a2213;
-  background: #22130d;
-}
-
-.editor__mode {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: var(--mode-width);
-  height: 32px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--hero-muted);
-  font-family: var(--hero-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: color 0.3s ease;
-}
-
-.editor__mode:focus-visible {
-  outline: 2px solid var(--hero-accent-2);
-  outline-offset: 2px;
-}
-
-.editor__mode--code:hover {
-  color: var(--hero-text);
-}
-
-.editor__mode--code[aria-pressed='true'] {
-  color: var(--hero-text);
-}
-
-/* Run stays orange so it reads as the action; filled when its view is active. */
-.editor__run {
-  color: var(--hero-accent);
-}
-
-.editor__run:hover:not(:disabled) {
-  color: #ff8a4d;
-}
-
-.code-panel[data-view='output'] .editor__run {
-  color: #0b0605;
-}
-
-.editor__run:disabled,
-.code-panel[data-view='output'] .editor__run:disabled {
-  color: var(--hero-accent-2);
-  cursor: progress;
-}
-
-.editor__run-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: editor-pulse 0.6s ease-in-out infinite alternate;
-}
-
-.run-hint {
-  position: absolute;
-  right: 54px;
-  bottom: calc(100% + 6px);
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  margin: 0;
-  color: var(--hero-accent-2);
-  font-family: var(--hero-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: hint-float 2.2s ease-in-out infinite;
-}
-
-.run-hint span {
-  padding-bottom: 12px;
-}
-
-.run-hint svg {
-  flex: none;
-  margin-bottom: -10px;
-}
-
-.editor__body {
-  position: relative;
-}
-
-.editor__view--code {
-  transition:
-    opacity 0.35s ease,
-    transform 0.35s var(--hero-ease),
-    filter 0.35s ease;
-}
-
-.editor__view--code[aria-hidden='true'] {
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(0.97);
-  filter: blur(3px);
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s var(--hero-ease),
-    filter 0.3s ease,
-    visibility 0s linear 0.3s;
-}
-
-.editor__breadcrumbs {
-  padding: 8px 18px;
-  border-bottom: 1px solid var(--hero-border-soft);
-  color: var(--hero-muted);
-  font-family: var(--hero-mono);
-  font-size: 11.5px;
-}
-
-.editor__breadcrumbs span {
-  margin: 0 5px;
-  color: var(--hero-faint);
-}
-
-.editor__code {
-  padding: 16px 0 20px;
-  overflow: hidden;
-  font-family: var(--hero-mono);
-  font-size: clamp(12px, 0.95vw, 14px);
-  line-height: 1.72;
-  cursor: default;
-  pointer-events: none;
-}
-
-.editor__line {
-  display: grid;
-  grid-template-columns: 3.4em minmax(0, 1fr);
-  white-space: pre;
-}
-
-.editor__line-number {
-  padding-right: 1.5em;
-  color: #46413d;
-  text-align: right;
-}
-
-.editor__line-text {
-  overflow: hidden;
-  padding-right: 16px;
-  color: #cfc8c2;
-}
-
-.tok--keyword { color: #ff4b0b; }
-.tok--type { color: #ff9a5c; }
-.tok--property { color: #d7d0c9; }
-.tok--string { color: #f6c89a; }
-.tok--function { color: #f3efea; }
-.tok--variable { color: #f3efea; }
-.tok--punctuation { color: #7d7570; }
-.tok--plain { color: #cfc8c2; }
-
-.editor__statusbar {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  height: 28px;
-  padding: 0 14px;
-  border-top: 1px solid var(--hero-border-soft);
-  background: #0d0d0d;
-  color: #7a736e;
-  font-family: var(--hero-mono);
-  font-size: 11px;
   white-space: nowrap;
 }
 
-.editor__statusbar > :nth-child(2) {
-  margin-left: auto;
+.hero__heading--code {
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
-.editor__branch::before {
-  content: '';
+/* Each skill (with the dot after it) stays on one line; lines break
+   between them. */
+.hero__skill {
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--hero-accent);
-  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* Hovering a skill: the name darkens to ink and an accent line draws in
+   beneath it. Only on hover; nothing is underlined otherwise. */
+.hero__skill-name {
+  background: linear-gradient(#ff4b0b, #ff4b0b) no-repeat 0 100% / 0% 1.5px;
+  transition:
+    color 0.5s ease,
+    background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero__skill:hover .hero__skill-name {
+  color: var(--hero-ink);
+  background-size: 100% 1.5px;
+}
+
+.hero__text {
+  max-width: 34ch;
+  margin: clamp(12px, 1.6vw, 18px) 0 0;
+  color: var(--hero-body);
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.6;
 }
 
 /* ---------------------------------------------------------------------------
-   Output view: laid over the code view's footprint, so nothing moves.
+   Entrance: as the intro splits open, the portrait and then the two
+   columns fade in (the columns rising a few pixels).
    ------------------------------------------------------------------------ */
 
-.output {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #0a0a0a;
-  outline: none;
-  animation: output-in 0.35s var(--hero-ease) 0.12s both;
+.hero__portrait,
+.hero__side {
+  opacity: 0;
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0s),
+    translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s);
 }
 
-/* Fixed height and no wrapping: a longer status never pushes the stage down. */
-.output__bar {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 42px;
-  padding: 0 16px;
-  white-space: nowrap;
-  font-family: var(--hero-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.16em;
+.hero__side {
+  translate: 0 10px;
 }
 
-.output__title {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--hero-text);
-  text-overflow: ellipsis;
+.hero__side--fullstack {
+  --reveal-delay: 0.12s;
 }
 
-.output__title span {
-  margin: 0 6px;
-  color: var(--hero-faint);
+.hero__side--aiml {
+  --reveal-delay: 0.2s;
 }
 
-.output__status {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--hero-accent-2);
-  font-variant-numeric: tabular-nums;
+.hero--revealed .hero__portrait,
+.hero--revealed .hero__side {
+  opacity: 1;
+  translate: none;
 }
 
-.output__status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: editor-pulse 0.6s ease-in-out infinite alternate;
+/* Text coming to life after the columns fade in: the left heading's letters
+   rise into place one after another; the right heading types itself out
+   (HeroText.tsx) behind a blinking caret that fades once it is done; then
+   each side's
+   skills appear one by one. */
+.rise__char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.55em);
+  filter: blur(4px);
 }
 
-.output[data-phase='done'] .output__status {
-  color: #a9dcb4;
+.hero--revealed .rise__char {
+  animation: hero-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) calc(0.35s + var(--i) * 28ms) forwards;
 }
 
-.output[data-phase='done'] .output__status-dot {
-  background: #4fd27a;
-  box-shadow: 0 0 10px rgb(79 210 122 / 0.6);
+@keyframes hero-rise {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.typed__caret {
+  display: inline-block;
+  width: max(2px, 0.1em);
+  height: 0.92em;
+  margin-left: 0.08em;
+  vertical-align: -0.1em;
+  background: #ff4b0b;
+  animation: hero-caret 1.05s steps(1) infinite;
+}
+
+/* Typing finished: the caret stops blinking and fades away. */
+.typed__caret--done {
+  opacity: 0;
   animation: none;
+  transition: opacity 0.4s ease 0.35s;
 }
 
-.output__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  margin: 0 12px;
-  overflow: hidden;
-  border: 1px solid #1a1a1a;
-  border-radius: 10px;
-  background: #000;
-}
-
-.output__canvas {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-}
-
-.output__log {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  display: grid;
-  gap: 3px;
-  margin: 0;
-  color: #8fd8a6;
-  font-family: var(--hero-mono);
-  font-size: 11.5px;
-  line-height: 1.5;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-}
-
-.output__log > span:first-child {
-  color: var(--hero-text);
-}
-
-/* Terminal block cursor at the typing position. */
-.output__cursor {
-  display: inline-block;
-  width: 0.6em;
-  height: 1.05em;
-  margin-left: 1px;
-  vertical-align: -0.15em;
-  background: currentColor;
-  animation: cursor-blink 0.9s steps(1, end) infinite;
-}
-
-@keyframes cursor-blink {
+@keyframes hero-caret {
   50% {
     opacity: 0;
   }
 }
 
-/* Gone before the first glyph is drawn, so log and portrait never overlap. */
-.output[data-phase='clearing'] .output__log,
-.output[data-phase='rendering'] .output__log,
-.output[data-phase='done'] .output__log {
+/* Both sides finish together (1.96s after the reveal): skills from 1s,
+   the last one starting 0.36s later, five on the left (90ms apart), seven
+   on the right (60ms apart). The right heading types at the left heading's
+   pace, from 0.35s at 28ms a character (HeroSection.tsx), done by ~1s. */
+.hero__side--fullstack {
+  --skills-delay: 1s;
+  --skills-stagger: 90ms;
+}
+
+.hero__side--aiml {
+  --skills-delay: 1s;
+  --skills-stagger: 60ms;
+}
+
+.hero__skill {
   opacity: 0;
+  transform: translateY(6px);
 }
 
-.output__footer {
-  display: flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  overflow: hidden;
-  color: var(--hero-muted);
-  font-family: var(--hero-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+.hero--revealed .hero__skill {
+  animation: hero-skill 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--skills-delay) + var(--i) * var(--skills-stagger)) forwards;
+}
+
+@keyframes hero-skill {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The bottom cinema bar: in the page flow right after the hero, pulled up
+   over the hero's bottom edge, with the next section directly beneath it.
+   The browser scrolls the bar and that section as one piece, so they rise
+   together from the first pixel and can never come apart. It slides up from
+   the screen's edge once the intro has finished. */
+.hero-frame-bottom {
+  position: relative;
+  z-index: 2;
+  height: var(--bar-bottom);
+  margin-top: calc(-1 * var(--bar-bottom));
+  background: var(--bar-bg);
+  /* Reaches 2px over the top of the About section, in the same colour: when
+     the seam falls between screen pixels (display scaling, zoom) the white
+     homepage behind would otherwise show through as a hairline. */
+  box-shadow: 0 2px 0 var(--bar-bg);
+  transform: translate3d(0, 100%, 0);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.25, 1) 0.15s;
+  pointer-events: none;
+}
+
+.hero-frame-bottom--revealed {
+  transform: none;
+}
+
+/* The name in the bar: the monogram's bold Inter Tight in the site's
+   off-white, sized to the bar, ending in the accent dot like the logo. The
+   intro carries the name onto it (intro.css uses the same type and size),
+   so it needs no entrance of its own. */
+.hero-frame-bottom__name {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  height: 100%;
+  margin: 0;
+  color: #ede9e4;
+  font-family: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: clamp(24px, min(calc(var(--bar-bottom) * 0.36), 6.4vw), 76px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-@keyframes editor-pulse {
-  from { opacity: 0.35; }
-  to { opacity: 1; }
+/* Letter by letter, as inline blocks, exactly like the intro's name (which
+   animates each letter) so the two match to the pixel. */
+.hero-frame-bottom__char,
+.hero-frame-bottom__dot {
+  display: inline-block;
 }
 
-@keyframes hint-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+.hero-frame-bottom__dot {
+  color: #ff4b0b;
 }
 
-/* Fade only: the portrait area keeps its exact size from the first frame. */
-@keyframes output-in {
-  from {
-    opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .rise__char,
+  .hero__skill,
+  .hero--revealed .rise__char,
+  .hero--revealed .hero__skill {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+
+  .typed__caret {
+    animation: none;
+  }
+
+  .hero__portrait,
+  .hero__side {
+    translate: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .hero-frame-bottom {
+    transition: none;
+  }
+}
+
+/* Narrow or portrait screens: a 2.39:1 picture would be a thin strip, so
+   only the navbar frames the top and there is no bottom bar. */
+@media (max-width: 767px), (max-aspect-ratio: 9/10) {
+  :root {
+    --bar-bottom: 0px;
+  }
+
+  .hero-frame-bottom {
+    display: none;
   }
 }
 
 /* ---------------------------------------------------------------------------
-   Responsive
+   Tablet: same composition, a larger share of the width for the portrait.
    ------------------------------------------------------------------------ */
 
-@media (max-width: 1180px) {
-  .hero__inner {
-    gap: clamp(32px, 4vw, 56px);
+@media (max-width: 1023px) {
+  .hero {
+    --portrait-w: min(70vw, calc((var(--picture-h) - var(--top-gap)) / var(--portrait-ratio)));
+    --face-w: calc(var(--portrait-w) * 0.5);
   }
 
-  .hero-content__description {
-    margin: 1.3rem 0 1.8rem;
+  .hero__stage {
+    padding: 0 clamp(20px, 4vw, 40px);
   }
 
-  .editor__breadcrumbs {
-    display: none;
-  }
-}
-
-/* Below the split layout the hero is identity only: the code panel needs
-   the side-by-side space, so it is not shown. */
-@media (max-width: 900px) {
-  .hero__panel {
-    display: none;
-  }
-
-  .hero__inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    max-width: 680px;
-    padding: 64px clamp(20px, 6vw, 48px) 56px;
-  }
-
-  .hero-content__name {
-    font-size: min(4.6rem, 11cqi);
-  }
-
-  .editor__code {
-    font-size: 13px;
-  }
-
-  .editor__breadcrumbs {
-    display: block;
+  .hero__text {
+    font-size: 14px;
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Mobile: text stacks above the portrait, which stands on the separator.
+   ------------------------------------------------------------------------ */
 
-@media (max-width: 480px) {
-  .hero__inner {
-    gap: 56px;
-    padding: 48px 20px 44px;
-  }
+@media (max-width: 767px) {
+  /* Content stacks and can be taller than the screen: the hero is at least
+     a screen tall and scrolls normally. */
+  .hero {
+    --portrait-w: min(112vw, 640px);
 
-  .hero-content__eyebrow {
-    font-size: 11.5px;
-    letter-spacing: 0.22em;
-  }
-
-  .hero-content__title {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-  }
-
-  .hero-content__skill {
-    padding: 5px 9px;
-    font-size: 11.5px;
-  }
-
-  .hero-content__actions {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    display: flex;
     flex-direction: column;
   }
 
-  .hero-button {
+  .hero__stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 28px;
     width: 100%;
+    height: auto;
+    padding: 40px 24px 0;
+    text-align: center;
   }
 
-  .editor__titlebar {
-    gap: 10px;
-    height: 56px;
-    padding: 0 8px 0 12px;
+  .hero__side {
+    align-self: stretch;
+    margin: 0;
   }
 
-  .editor__breadcrumbs {
-    display: none;
+  .hero__side--fullstack,
+  .hero__side--aiml {
+    padding: 0;
   }
 
-  .editor__modes {
-    --mode-width: 74px;
+  .hero__heading,
+  .hero__heading--code {
+    font-size: min(2.4rem, 8cqi);
   }
 
-  .editor__mode {
-    height: 40px;
+  .hero__text {
+    margin: 10px auto 0;
+    font-size: 15px;
   }
 
-  .run-hint {
-    right: 40px;
-  }
-
-  .editor__code {
-    font-size: 12px;
-  }
-
-  .editor__statusbar > :nth-child(3) {
-    display: none;
-  }
-
-  .output__bar {
-    letter-spacing: 0.1em;
-  }
-}
-
-@media (max-width: 370px) {
-  .editor__dots {
-    display: none;
-  }
-
-  .editor__titlebar {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .editor__code {
-    font-size: 11.5px;
-  }
-
-  .editor__modes {
-    --mode-width: 66px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-reveal,
-  .hero--revealed .hero-reveal {
-    opacity: 1;
+  /* In the flow and wider than the screen: the transparent margins either
+     side of the figure are cropped by the hero, the figure itself is not. */
+  .hero__portrait {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    flex: none;
+    margin: auto calc((100% - var(--portrait-w)) / 2) 0;
     transform: none;
-    transition: none;
-  }
-
-  .editor__view--code,
-  .editor__view--code[aria-hidden='true'],
-  .editor__mode,
-  .editor__modes::before,
-  .hero-button {
-    transition: none;
-  }
-
-  .output,
-  .output__cursor,
-  .output__status-dot,
-  .editor__run-pulse,
-  .run-hint {
-    animation: none;
   }
 }

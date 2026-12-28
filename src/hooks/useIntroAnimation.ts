@@ -2,49 +2,64 @@ import { useCallback, useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 /**
- * loading → breaking → revealing → done
+ * loading → revealing → done
  *
- *   loading    the bar fills (LOAD_DURATION), then the loader reports back
- *   breaking   the bar shatters and its pieces fly into the hero name;
- *              the particle effect reports when every piece has landed
- *   revealing  the real name replaces the landed pieces; the rest appears
- *   done       the intro is removed
+ *   loading    the name writes itself in as the line fills, in step
+ *              (LOAD_DURATION); the accent dot lands, then the intro reports
+ *              back
+ *   revealing  the intro splits open (REVEAL_DURATION): its top half lifts
+ *              away and its bottom half settles into the homepage's name bar
+ *              while the navbar slides in (with reduced motion it just fades)
+ *   done       the intro is removed, the homepage's own bars in its place
  *
- * With reduced motion there is no shatter: the loader is shorter and the
- * intro simply fades.
+ * The homepage always opens at the top, with its cinema frame whole: the
+ * browser's scroll restoration (on reload) is turned off, scrolling is locked
+ * while the intro covers the page, and the page is put back at the top as the
+ * intro hands over.
  */
-export type IntroPhase = 'loading' | 'breaking' | 'revealing' | 'done';
+export type IntroPhase = 'loading' | 'revealing' | 'done';
 
-// The whole intro stays under 3s: bar 1.3s, pieces fly and fuse into the
-// name ≈1.16s (Shatter.tsx), then the invisible intro unmounts 0.25s later.
-export const LOAD_DURATION = 1300;
-export const LOAD_DURATION_REDUCED = 700;
-/** How long the intro (now invisible) stays mounted after the hand-off. */
-export const REVEAL_DURATION = 250;
+/** From the name's first letter rising to its last one landing. */
+const LOAD_DURATION = 1300;
+const LOAD_DURATION_REDUCED = 700;
+/** The split once loading completes (intro.css: 1s, plus a beat for the
+ *  homepage's name bar, sliding in underneath, to finish settling). */
+const REVEAL_DURATION = 1100;
+/** With reduced motion the intro just fades (intro.css). */
+const REVEAL_DURATION_REDUCED = 350;
 
 export function useIntroAnimation() {
   const reducedMotion = usePrefersReducedMotion();
   const [phase, setPhase] = useState<IntroPhase>('loading');
 
-  const completeLoading = useCallback(() => {
-    setPhase((current) => (current === 'loading' ? (reducedMotion ? 'revealing' : 'breaking') : current));
-  }, [reducedMotion]);
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  }, []);
 
-  const completeBreaking = useCallback(() => {
-    setPhase((current) => (current === 'breaking' ? 'revealing' : current));
+  useEffect(() => {
+    if (phase === 'done') return;
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = 'hidden';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return () => {
+      root.style.overflow = overflow;
+    };
+  }, [phase]);
+
+  const completeLoading = useCallback(() => {
+    setPhase((current) => (current === 'loading' ? 'revealing' : current));
   }, []);
 
   useEffect(() => {
     if (phase !== 'revealing') return;
-    const timer = window.setTimeout(() => setPhase('done'), REVEAL_DURATION);
+    const timer = window.setTimeout(() => setPhase('done'), reducedMotion ? REVEAL_DURATION_REDUCED : REVEAL_DURATION);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [phase, reducedMotion]);
 
   return {
     phase,
-    reducedMotion,
     loadDuration: reducedMotion ? LOAD_DURATION_REDUCED : LOAD_DURATION,
     completeLoading,
-    completeBreaking,
   };
 }

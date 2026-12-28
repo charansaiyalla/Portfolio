@@ -1,0 +1,67 @@
+/* ---------------------------------------------------------------------------
+   Portrait with blinking eyes. Every layer is positioned in percent of the
+   image, so the eyes stay aligned at any size.
+   ------------------------------------------------------------------------ */
+
+.portrait {
+  position: relative;
+  width: 100%;
+  /* Shown once the base and both eye layers can be painted together. */
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  /* No long-press image menu on touch screens. */
+  -webkit-touch-callout: none;
+}
+
+/* The images ignore the pointer, so right-click and long-press land on the
+   container, never on an image the browser could offer to save or copy. */
+.portrait img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.portrait[data-ready] {
+  opacity: 1;
+}
+
+.portrait__base {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* One eye: its opening (the mask) clips the eyelid as it slides down, so it
+   never covers anything outside the eye. */
+.portrait__eye {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: var(--eye-mask);
+  mask-image: var(--eye-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.portrait__iris,
+.portrait__lid {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait__lid {
+  visibility: hidden;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait {
+    transition: none;
+  }
+}
