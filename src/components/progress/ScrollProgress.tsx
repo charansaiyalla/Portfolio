@@ -71,7 +71,8 @@ export function ScrollProgress({ visible }: { visible: boolean }) {
     // A few pixels of movement turn the press into a drag: the page follows.
     if (!drag.moved && Math.abs(event.clientY - drag.startY) < 3) return;
     drag.moved = true;
-    window.scrollTo({ top: fractionAt(event.clientY) * maxScroll(), behavior: 'instant' });
+    // Followed smoothly, like every other scroll (utils/smoothScroll).
+    smoothScrollTo(fractionAt(event.clientY) * maxScroll());
   };
 
   const endDrag = (event: PointerEvent<HTMLDivElement>, cancelled: boolean) => {

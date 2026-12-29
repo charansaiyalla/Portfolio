@@ -3,9 +3,8 @@
    ------------------------------------------------------------------------ */
 
 /* Cinematic frame: the slim navbar on top and a black bar along the bottom,
-   as tall as a 2.39:1 letterbox bar (never thinner than the navbar). The
-   bottom bar sits on top of the next section. Phones and portrait screens
-   have no bottom bar (below). */
+   as tall as a 2.39:1 letterbox bar (never thinner than the navbar). Phones
+   and portrait screens have no bottom bar (below). */
 :root {
   --cinema-ratio: 2.39;
   --bar-bottom: max(var(--navbar-height), calc((100svh - 100vw / var(--cinema-ratio)) / 2));
@@ -18,20 +17,30 @@
   --hero-body: #6e6a66;
   --hero-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --picture-h: calc(100svh - var(--navbar-height) - var(--bar-bottom));
+  /* 0 to 1 as the page scrolls through the hold below: the bar squeezes
+     away and the picture grows down into its place (main/useHeroMorph.ts
+     sets it). */
+  --morph: 0;
+  --picture-h: calc(100svh - var(--navbar-height) - var(--bar-bottom) * (1 - var(--morph)));
+  /* The picture's height with the bar in place. Every size and width (the
+     portrait, the face's column, so the text columns too) comes from this,
+     so nothing resizes or rewraps as the bar goes: the picture's content
+     just moves down with its growing bottom. */
+  --picture-h-rest: calc(100svh - var(--navbar-height) - var(--bar-bottom));
 
   /* The portrait's size drives the whole layout. It never gets taller than
      the picture allows, so it stands on the bottom bar. */
   --portrait-ratio: calc(995 / 1400);
-  --portrait-w: min(64vw, 920px, calc((var(--picture-h) - var(--top-gap)) / var(--portrait-ratio)));
+  --portrait-w: min(64vw, 920px, calc((var(--picture-h-rest) - var(--top-gap)) / var(--portrait-ratio)));
   --portrait-h: calc(var(--portrait-w) * var(--portrait-ratio));
   /* Width kept clear for the face and hair, between the two text columns. */
   --face-w: calc(var(--portrait-w) * 0.47);
   /* Space above the portrait's top edge. */
   --top-gap: clamp(16px, 4vh, 48px);
 
-  /* Fills the screen and stays put while the next section (About) scrolls up
-     over it. */
+  /* Fills the screen and stays put while the page scrolls: first through
+     the hold below while the name turns into the assistant button, then
+     while the next section (About) scrolls up over it. */
   position: sticky;
   top: 0;
   z-index: 0;
@@ -143,6 +152,11 @@
   line-height: 1.6;
 }
 
+/* The name a word to a line: phones only (below). */
+.hero__name {
+  display: none;
+}
+
 /* ---------------------------------------------------------------------------
    Entrance: as the intro splits open, the portrait and then the two
    columns fade in (the columns rising a few pixels).
@@ -251,21 +265,26 @@
   }
 }
 
-/* The bottom cinema bar: in the page flow right after the hero, pulled up
-   over the hero's bottom edge, with the next section directly beneath it.
-   The browser scrolls the bar and that section as one piece, so they rise
-   together from the first pixel and can never come apart. It slides up from
+/* The hold: empty page, nine tenths of a screen, between the hero and
+   About, scrolled through while the hero (sticky) stays in place: the name
+   turns into the assistant button over most of it, and the last fifth of a
+   screen is a short pause on the finished homepage (main/useHeroMorph.ts).
+   A block of its own, not a margin on the hero, which would end the hero's
+   stickiness early. */
+.hero-hold {
+  height: 90vh;
+  height: 90svh;
+}
+
+/* The bottom cinema bar, along the hero's bottom edge. It slides up from
    the screen's edge once the intro has finished. */
 .hero-frame-bottom {
-  position: relative;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 2;
   height: var(--bar-bottom);
-  margin-top: calc(-1 * var(--bar-bottom));
-  background: var(--bar-bg);
-  /* Reaches 2px over the top of the About section, in the same colour: when
-     the seam falls between screen pixels (display scaling, zoom) the white
-     homepage behind would otherwise show through as a hairline. */
-  box-shadow: 0 2px 0 var(--bar-bg);
   transform: translate3d(0, 100%, 0);
   transition: transform 0.9s cubic-bezier(0.65, 0, 0.25, 1) 0.15s;
   pointer-events: none;
@@ -275,11 +294,24 @@
   transform: none;
 }
 
+/* The bar's black: squeezed down towards the bottom edge as the picture
+   grows into its place. */
+.hero-frame-bottom__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--bar-bg);
+  transform: scaleY(calc(1 - var(--morph)));
+  transform-origin: bottom;
+}
+
 /* The name in the bar: the monogram's bold Inter Tight in the site's
    off-white, sized to the bar, ending in the accent dot like the logo. The
    intro carries the name onto it (intro.css uses the same type and size),
-   so it needs no entrance of its own. */
+   so it needs no entrance of its own. Scrolling, its letters run off one
+   by one into the bottom-right corner, where the assistant button pops up
+   (useHeroMorph). */
 .hero-frame-bottom__name {
+  position: relative;
   display: grid;
   place-content: center;
   grid-auto-flow: column;
@@ -338,6 +370,12 @@
     --bar-bottom: 0px;
   }
 
+  /* No name to turn into the assistant button, so no hold either: the
+     button is simply there. */
+  .hero-hold {
+    display: none;
+  }
+
   .hero-frame-bottom {
     display: none;
   }
@@ -349,7 +387,7 @@
 
 @media (max-width: 1023px) {
   .hero {
-    --portrait-w: min(70vw, calc((var(--picture-h) - var(--top-gap)) / var(--portrait-ratio)));
+    --portrait-w: min(70vw, calc((var(--picture-h-rest) - var(--top-gap)) / var(--portrait-ratio)));
     --face-w: calc(var(--portrait-w) * 0.5);
   }
 
@@ -390,24 +428,43 @@
     text-align: center;
   }
 
+  /* Only the name and the portrait on phones: no text columns. */
   .hero__side {
-    align-self: stretch;
-    margin: 0;
+    display: none;
   }
 
-  .hero__side--fullstack,
-  .hero__side--aiml {
-    padding: 0;
+  /* The name, a word to a line, centred in the upper part of the screen:
+     the bold Inter Tight of the name in the laptop's bottom bar, in ink,
+     ending in the accent dot. It fades in with the portrait. */
+  .hero__name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: clamp(12px, 5svh, 56px) 0 0;
+    font-family: var(--hero-sans);
+    font-size: clamp(52px, 18vw, 96px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.7s ease 0.12s,
+      translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s;
   }
 
-  .hero__heading,
-  .hero__heading--code {
-    font-size: min(2.4rem, 8cqi);
+  .hero--revealed .hero__name {
+    opacity: 1;
+    translate: none;
   }
 
-  .hero__text {
-    margin: 10px auto 0;
-    font-size: 15px;
+  .hero__name-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .hero__name-dot {
+    color: #ff4b0b;
   }
 
   /* In the flow and wider than the screen: the transparent margins either
@@ -419,5 +476,12 @@
     flex: none;
     margin: auto calc((100% - var(--portrait-w)) / 2) 0;
     transform: none;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .hero__name {
+    translate: none;
+    transition: opacity 0.3s ease;
   }
 }

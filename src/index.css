@@ -25,9 +25,9 @@ body::-webkit-scrollbar {
   display: none;
 }
 
-/* In-page jumps (anchor links, focus moves) glide rather than snap. Wheel,
-   trackpad and touch scrolling are unaffected. The navbar and scroll gauge
-   use their own eased scroll (utils/smoothScroll). */
+/* In-page jumps the page makes on its own (anchor links, focus moves) glide
+   rather than snap. Wheel, keys, the navbar and the scroll gauge go through
+   the page's smooth scrolling instead (utils/smoothScroll). */
 html {
   scroll-behavior: smooth;
 }

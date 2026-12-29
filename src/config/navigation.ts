@@ -2,15 +2,16 @@
  * Navbar entries, in page order. Each `id` is the id of the section it
  * scrolls to. When a section is built, give its root element the matching id
  * and its link starts working and highlighting automatically. Until then its
- * link does nothing. The logo takes visitors back to the top (`home`).
+ * link does nothing. Home (and the logo) take visitors back to the top.
  */
 export const NAV_SECTIONS = [
+  { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'featured', label: 'Featured' },
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
+  { id: 'achievements', label: 'Achievements' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 
-/** Sections the scroll spy watches: the hero first, so nothing is highlighted at the top. */
-export const SPY_SECTION_IDS = ['home', ...NAV_SECTIONS.map((section) => section.id)] as const;
+/** Sections the scroll spy watches: all of them, Home (the hero) first. */
+export const SPY_SECTION_IDS = NAV_SECTIONS.map((section) => section.id);

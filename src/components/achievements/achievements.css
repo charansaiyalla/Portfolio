@@ -1,0 +1,826 @@
+/* ---------------------------------------------------------------------------
+   Achievements: on the Projects section's white. Four steps along one dark
+   line, a box under each dot. The line draws itself once from left to right
+   (AchievementsSection.tsx sets data-state on the list: waiting, then
+   drawn); orange only for small accents. Two by two from 600 to 1000px, a
+   line down the left below 600px.
+   ------------------------------------------------------------------------ */
+
+.achievements {
+  --ach-ink: #1b1b1b;
+  --ach-muted: #6e6a66; /* 5.4:1 on white, 5.0:1 on the boxes */
+  --ach-accent: #ff4b0b;
+  --ach-box: #f7f5f2;
+  --ach-border: #e6e1db;
+  --ach-border-hover: #d2cac1;
+  --ach-line: #1b1b1b;
+  --ach-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ach-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --ach-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Slides up over the homepage like the sections before it. */
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - var(--navbar-height));
+  min-height: calc(100svh - var(--navbar-height));
+  padding: clamp(28px, 5vh, 64px) 0 clamp(40px, 7vh, 88px);
+  background: #ffffff;
+  color: var(--ach-ink);
+  font-family: var(--ach-sans);
+}
+
+.achievements__inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+/* ---- Header (as in Projects) --------------------------------------------- */
+
+.achievements__header {
+  margin-bottom: clamp(28px, 5vh, 52px);
+}
+
+.achievements__label {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--ach-muted);
+  font-family: var(--ach-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.achievements__index {
+  color: var(--ach-accent);
+  letter-spacing: 0.06em;
+}
+
+.achievements__heading {
+  margin: 12px 0 0;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.achievements__dot {
+  color: var(--ach-accent);
+}
+
+/* ---- The steps ---------------------------------------------------------------- */
+
+.milestones {
+  --gap: 18px;
+  --dot: 20px;
+  --inset: 22px; /* the boxes' padding; the dots line up with it */
+
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.25fr;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Label, dot, connector, box. Every step in a row is as tall as the
+   tallest, and the box takes up the rest, so the boxes match. */
+.milestone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  /* When this step's piece of line starts and how long it takes (the line
+     runs at an even speed, so the pieces join into one stroke), and from
+     that when its dot is reached and its box comes in. Set per layout. */
+  --line-at: 0s;
+  --line-for: 0.4s;
+  --dot-at: calc(var(--line-at) + var(--line-for) * 0.12);
+  --box-at: calc(var(--dot-at) + 0.12s);
+}
+
+/* Four columns, 1 : 1 : 1 : 1.25, in 1.6s in all. */
+.milestone:nth-child(1) {
+  --line-at: 0s;
+  --line-for: 0.376s;
+}
+
+.milestone:nth-child(2) {
+  --line-at: 0.376s;
+  --line-for: 0.376s;
+}
+
+.milestone:nth-child(3) {
+  --line-at: 0.753s;
+  --line-for: 0.376s;
+}
+
+.milestone:nth-child(4) {
+  --line-at: 1.129s;
+  --line-for: 0.471s;
+}
+
+.milestone__label {
+  margin: 0 0 14px;
+  padding-left: calc(var(--inset) - 2px);
+  color: var(--ach-muted);
+  font-family: var(--ach-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.milestone__index {
+  margin-right: 6px;
+  color: var(--ach-accent);
+  letter-spacing: 0.06em;
+}
+
+/* The dot on its piece of the line. Each piece runs on into the gap, to
+   meet the next step's; the last stops at its column's edge. */
+.milestone__track {
+  position: relative;
+  display: block;
+  height: var(--dot);
+}
+
+.milestone__rail {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
+  right: calc(var(--gap) * -1);
+  height: 2px;
+  background: var(--ach-line);
+  transform-origin: left center;
+}
+
+.milestone:last-child .milestone__rail {
+  right: 0;
+}
+
+.milestone__dot {
+  position: absolute;
+  top: 0;
+  left: calc(var(--inset) - var(--dot) / 2 + 9px);
+  width: var(--dot);
+  height: var(--dot);
+  box-sizing: border-box;
+  border: 2px solid var(--ach-line);
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* The orange centre, and the ring of its one soft pulse. */
+.milestone__dot::before,
+.milestone__dot::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.milestone__dot::before {
+  inset: 3px;
+  background: var(--ach-accent);
+}
+
+.milestone__dot::after {
+  inset: -4px;
+  border: 2px solid var(--ach-accent);
+  opacity: 0;
+}
+
+/* From the dot down to its box. */
+.milestone__connector {
+  display: block;
+  width: 2px;
+  height: 58px;
+  margin-left: calc(var(--inset) + 8px);
+  background: var(--ach-line);
+  transform-origin: top center;
+}
+
+/* ---- Boxes ------------------------------------------------------------------- */
+
+.milestone__box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: clamp(320px, 44vh, 380px);
+  padding: var(--inset);
+  border: 1px solid var(--ach-border);
+  border-radius: 18px;
+  background: var(--ach-box);
+  transition:
+    opacity 0.6s ease,
+    translate 0.7s var(--ach-ease),
+    transform 0.25s var(--ach-ease);
+  transition-delay: var(--box-at), var(--box-at), 0s;
+}
+
+.milestone__box:hover {
+  border-color: var(--ach-border-hover);
+  transform: translateY(-4px);
+}
+
+.milestone__part {
+  margin: 0;
+}
+
+
+.milestone__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.milestone__meta {
+  margin: 6px 0 0;
+  color: var(--ach-muted);
+  font-size: 14px;
+}
+
+.figure__value {
+  display: block;
+  margin-bottom: 6px;
+  font-size: clamp(2rem, 2.7vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.figure__text {
+  display: block;
+  color: var(--ach-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Top text, the logo, bottom text: the logo centred in the space between. */
+.milestone__top,
+.milestone__bottom {
+  min-width: 0;
+}
+
+.milestone__middle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- The clickable logos ---------------------------------------------------- */
+
+/* The tile and its label are one link; only they are clickable. */
+.logo-link {
+  --tile: 96px;
+  --logo: 48px;
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border-radius: 14px;
+  color: var(--ach-ink);
+  text-decoration: none;
+  cursor: var(--cursor-link, pointer);
+}
+
+.logo-link:focus-visible {
+  outline: 2px solid var(--ach-accent);
+  outline-offset: 6px;
+}
+
+.logo-link__tile {
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  box-sizing: border-box;
+  border: 1px solid var(--ach-border);
+  border-radius: 22px;
+  background: #ffffff;
+  transition:
+    translate 0.25s var(--ach-ease),
+    border-color 0.25s ease;
+}
+
+/* Muted until hovered or focused, so the section stays calm. */
+.logo-link__svg,
+.logo-link__img {
+  display: block;
+  width: var(--logo);
+  height: var(--logo);
+  filter: grayscale(1);
+  opacity: 0.8;
+  transition:
+    filter 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.logo-link__svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Its own proportions, never stretched. The file has a wide white margin
+   (white like the tile), so it is drawn a little larger to make the logo
+   itself about as big as the others. */
+.logo-link__img {
+  width: calc(var(--logo) * 1.22);
+  height: calc(var(--logo) * 1.22);
+  object-fit: contain;
+}
+
+.logo-link__label {
+  color: var(--ach-muted);
+  font-family: var(--ach-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.logo-link__arrow {
+  display: inline-block;
+  transition: translate 0.25s var(--ach-ease);
+}
+
+.logo-link:hover .logo-link__tile,
+.logo-link:focus-visible .logo-link__tile {
+  border-color: var(--ach-border-hover);
+  translate: 0 -4px;
+}
+
+.logo-link:hover :is(.logo-link__svg, .logo-link__img),
+.logo-link:focus-visible :is(.logo-link__svg, .logo-link__img) {
+  filter: none;
+  opacity: 1;
+}
+
+.logo-link:hover .logo-link__arrow,
+.logo-link:focus-visible .logo-link__arrow {
+  translate: 3px -3px;
+}
+
+/* Touch screens: no hover, so always in full colour. */
+@media (hover: none) {
+  .logo-link__svg,
+  .logo-link__img {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/* ---- The certificates (React Bits Folder) -------------------------------- */
+
+/* Above the other steps, so a zoomed certificate covers their boxes; the
+   open certificates may reach past the box, never clipped. */
+.milestone--certificates {
+  z-index: 2;
+}
+
+.milestone__box--folder {
+  position: relative;
+  justify-content: center;
+}
+
+/* The folder in the middle of the box; the certificates fan out into the
+   space above it. */
+.milestone__folder {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+/* Along the bottom, so it does not push the folder off centre. */
+.milestone__hint {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  margin: 0;
+  color: var(--ach-muted);
+  font-family: var(--ach-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  transition: opacity 0.4s ease;
+}
+
+.milestone__hint[data-hidden] {
+  opacity: 0;
+}
+
+/* A certificate without a picture: its title, issuer and date on plain
+   paper, sized with the folder (--folder-scale). */
+.certificate {
+  display: flex;
+  height: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: calc(12px * var(--folder-scale)) calc(11px * var(--folder-scale));
+  color: var(--ach-ink);
+  font-family: var(--ach-sans);
+  text-align: left;
+}
+
+.certificate__mark {
+  width: calc(14px * var(--folder-scale));
+  height: calc(3px * var(--folder-scale));
+  margin-bottom: calc(10px * var(--folder-scale));
+  border-radius: 999px;
+  background: var(--ach-accent);
+}
+
+.certificate__title {
+  font-size: calc(10.5px * var(--folder-scale));
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.certificate__issuer {
+  margin-top: calc(6px * var(--folder-scale));
+  color: var(--ach-muted);
+  font-size: calc(8.5px * var(--folder-scale));
+  line-height: 1.3;
+}
+
+/* The certificate itself, whole, in the space between the issuer and the
+   date (the blank space stays when there is no picture). */
+.certificate__picture,
+.certificate__space {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: calc(6px * var(--folder-scale)) 0;
+}
+
+.certificate__picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: calc(2px * var(--folder-scale));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.certificate__date {
+  color: var(--ach-muted);
+  font-family: var(--ach-mono);
+  font-size: calc(7.5px * var(--folder-scale));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---- Drawing in ---------------------------------------------------------------- */
+
+/* Waiting: no line yet, empty dots, no connectors, boxes lower and hidden.
+   Only once the script is running (data-state), so the finished section
+   shows without it, and with reduced motion. */
+.milestones[data-state] .milestone__rail {
+  transition: transform var(--line-for) linear var(--line-at);
+}
+
+.milestones[data-state] .milestone__dot::before {
+  transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1) var(--dot-at);
+}
+
+.milestones[data-state] .milestone__connector {
+  transition: transform 0.3s var(--ach-ease) calc(var(--dot-at) + 0.05s);
+}
+
+.milestones[data-state='waiting'] .milestone__rail {
+  transform: scaleX(0);
+}
+
+.milestones[data-state='waiting'] .milestone__dot::before {
+  transform: scale(0);
+}
+
+.milestones[data-state='waiting'] .milestone__connector {
+  transform: scaleY(0);
+}
+
+.milestones[data-state='waiting'] .milestone__box {
+  opacity: 0;
+  translate: 0 20px;
+}
+
+/* A logo comes in just after its card: fading in, from 0.85 to full size. */
+.milestones[data-state] .logo-link__tile {
+  transition:
+    opacity 0.45s ease calc(var(--box-at) + 0.3s),
+    scale 0.55s var(--ach-ease) calc(var(--box-at) + 0.3s),
+    translate 0.25s var(--ach-ease),
+    border-color 0.25s ease;
+}
+
+.milestones[data-state='waiting'] .logo-link__tile {
+  opacity: 0;
+  scale: 0.85;
+}
+
+.milestones[data-state='drawn'] .milestone__dot::after {
+  animation: milestone-pulse 0.9s ease-out var(--dot-at);
+}
+
+@keyframes milestone-pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* ---- Two by two (600 to 1000px): each row its own line ------------------- */
+
+@media (max-width: 999.98px) {
+  .milestones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 36px;
+  }
+
+  /* The second of each row ends at its edge, so no line crosses a box. */
+  .milestone:nth-child(2n) .milestone__rail {
+    right: 0;
+  }
+
+  .milestone:nth-child(n) {
+    --line-at: calc(var(--step) * 0.4s);
+    --line-for: 0.4s;
+  }
+}
+
+/* ---- Logos on one line ----------------------------------------------------- */
+
+/* With two or four steps in a row, every step shares the row's bands (label,
+   dot, connector, then the box's top text, logo and bottom text), so the
+   logos line up however much text sits above them. Browsers without
+   subgrid keep the plain layout above, logos centred in each box. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 600px) {
+    /* Per row of steps: label, dot, connector, top text, logo (the room
+       left over), bottom text. */
+    .milestones {
+      grid-template-rows: auto auto auto auto 1fr auto;
+    }
+
+    .milestone {
+      display: grid;
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+
+    .milestone > .milestone__box {
+      grid-row: span 3;
+    }
+
+    .milestone__box--figures {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      justify-content: normal;
+      row-gap: 20px;
+    }
+
+    .milestone__top {
+      align-self: start;
+    }
+
+    /* The bottom figures start on one line across the row, so each logo is
+       as far from the text below it as from the text above. */
+    .milestone__bottom {
+      align-self: start;
+    }
+
+    .milestone__middle {
+      align-self: stretch;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 999.98px) {
+    .milestones {
+      grid-template-rows: repeat(2, auto auto auto auto 1fr auto);
+    }
+  }
+}
+
+/* ---- One column (below 600px): the line down the left ---------------------- */
+
+@media (max-width: 599.98px) {
+  .milestones {
+    --rail-col: 34px;
+
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+
+  .milestone {
+    padding-left: var(--rail-col);
+  }
+
+  .milestone__label {
+    padding-left: 2px;
+  }
+
+  /* The dot level with the label; its piece of line runs down to the next
+     step's dot. */
+  .milestone__track {
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: var(--dot);
+    height: auto;
+    bottom: 0;
+  }
+
+  .milestone__rail,
+  .milestone:nth-child(2n) .milestone__rail {
+    top: calc(var(--dot) / 2);
+    left: calc(50% - 1px);
+    right: auto;
+    width: 2px;
+    height: calc(100% + 28px);
+    transform-origin: center top;
+  }
+
+  .milestone:last-child .milestone__rail {
+    display: none;
+  }
+
+  .milestone__dot {
+    left: 0;
+  }
+
+  .milestone__connector {
+    display: none;
+  }
+
+  .milestone__box {
+    min-height: 240px;
+  }
+
+  .logo-link {
+    --tile: 72px;
+    --logo: 36px;
+  }
+
+  .milestones[data-state='waiting'] .milestone__rail {
+    transform: scaleY(0);
+  }
+
+  /* Tall enough for the certificates to fan out above the centred folder. */
+  .milestone__box--folder {
+    min-height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .milestone__box,
+  .milestone__hint {
+    transition: none;
+  }
+
+  .milestone__box:hover {
+    transform: none;
+  }
+}
+
+/* ---- A certificate at full size (CertificateViewer) ------------------------ */
+
+/* Outside the section (in the page's top layer), so it carries its own
+   colours. The image is as large as the screen allows, never past its own
+   pixels, and can be right-clicked to save or copy. */
+.certificate-viewer {
+  max-width: 100vw;
+  max-height: none;
+  margin: auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: #ede9e4;
+  font-family: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  overflow: visible;
+}
+
+.certificate-viewer::backdrop {
+  background: rgb(8 5 5 / 0.86);
+}
+
+.certificate-viewer[open] {
+  animation: certificate-viewer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.certificate-viewer[open]::backdrop {
+  animation: certificate-viewer-fade 0.28s ease;
+}
+
+@keyframes certificate-viewer-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes certificate-viewer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.certificate-viewer__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
+.certificate-viewer__image {
+  display: block;
+  max-width: min(92vw, 100vw - 32px, 1280px);
+  max-height: calc(100vh - 150px);
+  max-height: calc(100svh - 150px);
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  object-fit: contain;
+}
+
+.certificate-viewer__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: 100%;
+}
+
+.certificate-viewer__title {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.certificate-viewer__meta {
+  display: block;
+  margin-top: 2px;
+  color: #aaa39d;
+  font-size: 13.5px;
+}
+
+.certificate-viewer__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.certificate-viewer__button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid rgb(237 233 228 / 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #ede9e4;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: var(--cursor-link, pointer);
+  transition: border-color 0.2s ease;
+}
+
+.certificate-viewer__button:hover {
+  border-color: rgb(237 233 228 / 0.6);
+}
+
+.certificate-viewer__button:focus-visible {
+  outline: 2px solid #ff4b0b;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .certificate-viewer[open],
+  .certificate-viewer[open]::backdrop {
+    animation: none;
+  }
+}

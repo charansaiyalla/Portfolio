@@ -1,0 +1,130 @@
+/* ---------------------------------------------------------------------------
+   The AI assistant's button: a round button in a softened accent with a
+   small bot, fixed in the bottom-right corner, with a light shadow rather
+   than a glow. It reads on the white homepage and the dark sections alike.
+   Below the intro and the navbar, above the page.
+   ------------------------------------------------------------------------ */
+
+.assistant {
+  --assistant-size: 56px;
+  --assistant-gap: clamp(16px, 2vw, 28px);
+  /* Its pop-up after the name's letters collide (main/useHeroMorph.ts):
+     opacity, scale (overshooting 1 a little) and the ring's burst, 0 to 1. */
+  --appear: 1;
+  --pop: 1;
+  --ring: 1;
+
+  position: fixed;
+  right: var(--assistant-gap);
+  bottom: var(--assistant-gap);
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: var(--assistant-size);
+  height: var(--assistant-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff7f2;
+  background: #e8592a;
+  box-shadow:
+    0 6px 16px rgb(232 89 42 / 0.16),
+    0 1px 4px rgb(0 0 0 / 0.16);
+  opacity: var(--appear);
+  transform: scale(var(--pop)) rotate(calc((1 - var(--appear)) * -45deg));
+  transition: box-shadow 0.25s ease;
+}
+
+/* The ring that bursts out as it pops up, gone once it has. */
+.assistant::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #e8592a;
+  border-radius: 50%;
+  opacity: calc((1 - var(--ring)) * 0.5);
+  transform: scale(calc(1 + var(--ring) * 0.9));
+  pointer-events: none;
+}
+
+/* Not there yet: not seen, not clickable, not focusable. The magnet
+   (AssistantButton) moves it with `translate`, which adds to the pop's
+   transform. */
+.assistant[data-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.assistant__icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assistant__fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.assistant:hover {
+  box-shadow:
+    0 8px 20px rgb(232 89 42 / 0.22),
+    0 2px 5px rgb(0 0 0 / 0.18);
+}
+
+.assistant:hover .assistant__icon {
+  transform: translateY(-1px) scale(1.08);
+}
+
+.assistant:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 5px #e8592a,
+    0 6px 16px rgb(232 89 42 / 0.16);
+}
+
+/* Its name, in a small dark tag to its left, on hover and keyboard focus. */
+.assistant__tag {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  padding: 6px 10px 5px;
+  border-radius: 6px;
+  color: #f5f2ee;
+  font-family: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: #1b1b1b;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.assistant:hover .assistant__tag,
+.assistant:focus-visible .assistant__tag {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (max-width: 767px) {
+  .assistant {
+    --assistant-size: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant__icon,
+  .assistant__tag {
+    transition: none;
+  }
+}

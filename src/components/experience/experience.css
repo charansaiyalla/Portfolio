@@ -1,0 +1,373 @@
+/* ---------------------------------------------------------------------------
+   Experience: a journey path that draws itself while scrolling, through a
+   marker for each stop, with cards on alternating sides (one column with the
+   line on the left below 900px), on the About section's near-black.
+   ------------------------------------------------------------------------ */
+
+.experience {
+  --exp-text: #ede9e4;
+  --exp-body: #aaa39d; /* 7.6:1 on the background */
+  --exp-label: #8c847e; /* 5.5:1 */
+  --exp-accent: #ff4b0b;
+  --exp-route: #3a3431;
+  --exp-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --exp-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --exp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Slides up over the homepage like the sections before it. */
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - var(--navbar-height));
+  min-height: calc(100svh - var(--navbar-height));
+  padding: clamp(56px, 9vh, 112px) 0 clamp(72px, 11vh, 136px);
+  overflow-x: clip;
+  color: var(--exp-text);
+  font-family: var(--exp-sans);
+  background: #080505;
+}
+
+.experience__inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+/* ---- Header ------------------------------------------------------------- */
+
+.experience__header {
+  margin-bottom: clamp(40px, 7vh, 72px);
+  text-align: center;
+}
+
+.experience__label {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--exp-label);
+  font-family: var(--exp-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.experience__index {
+  color: var(--exp-accent);
+  letter-spacing: 0.06em;
+}
+
+.experience__heading {
+  margin: 14px 0 0;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.experience__dot {
+  color: var(--exp-accent);
+}
+
+/* ---- The path ------------------------------------------------------------- */
+
+.journey {
+  --marker: 16px;
+  --lane: 168px; /* the middle column the path swings across */
+  --swing: 56px; /* how far a marker sits from the centre, towards its card */
+
+  position: relative;
+}
+
+.journey__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.journey__track,
+.journey__line-path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* The whole route, dotted. */
+.journey__track {
+  stroke: var(--exp-route);
+  stroke-width: 2;
+  stroke-dasharray: 0.1 9;
+}
+
+/* Drawn over it as far as the visitor has scrolled (useJourneyPath). */
+.journey__line-path {
+  stroke: var(--exp-accent);
+  stroke-width: 4;
+}
+
+/* ---- Stops ------------------------------------------------------------------ */
+
+.journey__stops {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Wide: card | lane | card, with a clear gap between stops so the path has
+   room for long, relaxed curves as it swings from side to side. */
+.journey__stop {
+  --shift: -24px; /* where a not-yet-reached card waits: towards its outer side */
+
+  display: grid;
+  grid-template-columns: minmax(0, 400px) var(--lane) minmax(0, 400px);
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.journey__stop + .journey__stop {
+  margin-top: clamp(28px, 5vh, 56px);
+}
+
+.journey__stop[data-side='right'] {
+  --shift: 24px;
+}
+
+.journey__stop[data-side='left'] .journey__card {
+  grid-column: 1;
+}
+
+.journey__stop[data-side='right'] .journey__card {
+  grid-column: 3;
+}
+
+.journey__marker {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: var(--marker);
+  height: var(--marker);
+  border: 2px solid var(--exp-route);
+  border-radius: 50%;
+  background: #080505;
+  translate: calc(var(--swing) * -1) 0;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.journey__stop[data-side='right'] .journey__marker {
+  translate: var(--swing) 0;
+}
+
+/* Upcoming: a dashed grey ring, like its card's outline. */
+.journey__stop[data-next] .journey__marker {
+  border-style: dashed;
+}
+
+/* The pulse rings: one short pulse on arrival (::after) and, for ongoing
+   work, a slow one that keeps going (::before). */
+.journey__marker::before,
+.journey__marker::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--exp-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.journey__stop[data-reached] .journey__marker {
+  border-color: var(--exp-accent);
+  background: var(--exp-accent);
+  box-shadow: 0 0 14px rgb(255 75 11 / 0.55);
+}
+
+.journey__stop[data-reached] .journey__marker::after {
+  animation: journey-pulse 0.7s var(--exp-ease) 1;
+}
+
+.journey__stop[data-current][data-reached] .journey__marker::before {
+  animation: journey-pulse-slow 2.6s ease-out infinite;
+}
+
+@keyframes journey-pulse {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes journey-pulse-slow {
+  0% {
+    opacity: 0.5;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+/* ---- Cards (React Bits SpotlightCard) --------------------------------------- */
+
+.spotlight-card.journey__card {
+  width: 100%;
+  padding: 22px 24px 22px;
+  border-radius: 18px;
+  pointer-events: auto;
+  transition:
+    opacity 0.6s ease,
+    translate 0.6s var(--exp-ease);
+}
+
+/* Not reached yet: dimmed and waiting to the side. Only once the script runs
+   the path (data-live), so without it every card simply shows. An upcoming
+   stop's card comes in as the line nears it (data-seen), though the line
+   itself stops short and its marker stays grey (useJourneyPath). */
+.journey[data-live] .journey__stop:not([data-seen]) .journey__card {
+  opacity: 0.45;
+  translate: var(--shift) 0;
+}
+
+.journey__date {
+  margin: 0 0 10px;
+  color: var(--exp-accent);
+  font-family: var(--exp-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.journey__name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.journey__role {
+  margin: 4px 0 10px;
+  color: var(--exp-text);
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+.journey__line {
+  margin: 0;
+  color: var(--exp-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* The next stop: a dashed outline instead of the card's own, and the whole
+   card is the link (to Contact). */
+.spotlight-card.journey__card--next {
+  border: 1px dashed rgb(255 75 11 / 0.55);
+}
+
+.journey__card--next .spotlight-card__border {
+  display: none;
+}
+
+.journey__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.journey__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.journey__link:focus-visible {
+  outline: none;
+}
+
+.journey__card--next:has(.journey__link:focus-visible) {
+  outline: 2px solid var(--exp-accent);
+  outline-offset: 4px;
+}
+
+.journey__arrow {
+  display: inline-block;
+  color: var(--exp-accent);
+  transition: translate 0.3s var(--exp-ease);
+}
+
+.journey__card--next:hover .journey__arrow,
+.journey__card--next:has(.journey__link:focus-visible) .journey__arrow {
+  translate: 5px 0;
+}
+
+/* ---- One column: the line on the left, cards to its right ------------------ */
+
+@media (max-width: 899.98px) {
+  .experience__header {
+    text-align: left;
+  }
+
+  .experience__label {
+    justify-content: flex-start;
+  }
+
+  .journey {
+    --lane: 36px;
+  }
+
+  .journey__stop,
+  .journey__stop[data-side='right'] {
+    /* Towards the right, but never past the side margin on a phone. */
+    --shift: min(24px, 5vw);
+
+    grid-template-columns: var(--lane) minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .journey__stop + .journey__stop {
+    margin-top: 40px;
+  }
+
+  .journey__stop .journey__marker,
+  .journey__stop[data-side='right'] .journey__marker {
+    grid-column: 1;
+    justify-self: start;
+    translate: 0 0;
+  }
+
+  .journey__stop[data-side] .journey__card {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card.journey__card,
+  .journey__marker,
+  .journey__arrow {
+    transition: none;
+  }
+
+  .journey__marker::before,
+  .journey__marker::after {
+    animation: none !important;
+  }
+
+  .journey[data-live] .journey__stop:not([data-seen]) .journey__card {
+    opacity: 1;
+    translate: none;
+  }
+}

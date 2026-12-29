@@ -7,6 +7,8 @@ import './intro.css';
 interface IntroScreenProps {
   phase: Exclude<IntroPhase, 'done'>;
   loadDuration: number;
+  /** Already played this session: open fully loaded and go straight to the split. */
+  skipLoading?: boolean;
   onLoaded: () => void;
 }
 
@@ -16,6 +18,8 @@ const RISE_START = 200;
 const RISE_DURATION = 500;
 /** A beat at 100% for the accent dot to land before the screen opens. */
 const HOLD_AT_FULL = 200;
+/** When the loading is skipped: just long enough for the full line to show. */
+const HOLD_WHEN_SKIPPED = 150;
 
 /**
  * Opening title sequence, in the site's cinema frame. On the near-black of
@@ -26,10 +30,12 @@ const HOLD_AT_FULL = 200;
  * extra time. Then the accent dot lands after the name and the screen
  * splits along the line, which rides the bottom half down like a cut. The top half lifts away, and the bottom
  * half settles into the homepage's name bar, carrying the name into place,
- * as the homepage appears between them (intro.css).
+ * as the homepage appears between them (intro.css). On a reload in the same
+ * session (`skipLoading`) it opens already loaded, the line full and the
+ * name in place, and goes straight to the split.
  */
-export function IntroScreen({ phase, loadDuration, onLoaded }: IntroScreenProps) {
-  const [complete, setComplete] = useState(false);
+export function IntroScreen({ phase, loadDuration, skipLoading = false, onLoaded }: IntroScreenProps) {
+  const [complete, setComplete] = useState(skipLoading);
   const fillRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const doneRef = useRef(onLoaded);
@@ -47,6 +53,13 @@ export function IntroScreen({ phase, loadDuration, onLoaded }: IntroScreenProps)
   } as CSSProperties;
 
   useEffect(() => {
+    if (!skipLoading) return;
+    const timer = window.setTimeout(() => doneRef.current(), HOLD_WHEN_SKIPPED);
+    return () => window.clearTimeout(timer);
+  }, [skipLoading]);
+
+  useEffect(() => {
+    if (skipLoading) return;
     let frame = 0;
     let start = 0;
     let timer = 0;
@@ -73,11 +86,11 @@ export function IntroScreen({ phase, loadDuration, onLoaded }: IntroScreenProps)
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
-  }, [loadDuration]);
+  }, [loadDuration, skipLoading]);
 
   return (
     <div
-      className={`intro${complete ? ' intro--complete' : ''}${phase === 'revealing' ? ' intro--leaving' : ''}`}
+      className={`intro${skipLoading ? ' intro--instant' : ''}${complete ? ' intro--complete' : ''}${phase === 'revealing' ? ' intro--leaving' : ''}`}
       style={timing}
       role="progressbar"
       aria-label="Loading portfolio"
@@ -92,7 +105,7 @@ export function IntroScreen({ phase, loadDuration, onLoaded }: IntroScreenProps)
           </span>
           <span className="intro__label">Portfolio</span>
           <span className="intro__count" ref={countRef}>
-            000
+            {skipLoading ? '100' : '000'}
           </span>
         </div>
         {/* The cut's other side: glows on this half's edge as it lifts. */}
@@ -103,7 +116,7 @@ export function IntroScreen({ phase, loadDuration, onLoaded }: IntroScreenProps)
           line on its top edge dragging it down as the screen splits. */}
       <div className="intro__panel intro__panel--bottom" aria-hidden="true">
         <div className="intro__line">
-          <div className="intro__fill" ref={fillRef} />
+          <div className="intro__fill" ref={fillRef} style={skipLoading ? { transform: 'scaleX(1)' } : undefined} />
         </div>
         <p className="intro__name">
           {/* One inline run, so the spaces between the words are kept. */}

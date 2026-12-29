@@ -1,0 +1,325 @@
+/* ---------------------------------------------------------------------------
+   Projects: back on the homepage's white, after About's black. A heading,
+   then a box filling the rest of the screen with the circular gallery.
+   ------------------------------------------------------------------------ */
+
+.projects {
+  --projects-ink: #1b1b1b;
+  --projects-body: #4f4944;
+  --projects-label: #7b736c;
+  --projects-accent: #ff4b0b;
+  --projects-box: #f4f1ec;
+  --projects-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --projects-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Above the homepage, which stays pinned behind the sections. Fills the
+     screen below the navbar, so the Projects link shows it alone. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--navbar-height));
+  min-height: calc(100svh - var(--navbar-height));
+  padding: clamp(20px, 3.5vh, 40px) 0 clamp(24px, 4vh, 48px);
+  background: #ffffff;
+  color: var(--projects-ink);
+  font-family: var(--projects-sans);
+}
+
+.projects__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+.projects__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(16px, 2.6vh, 28px);
+}
+
+.projects__label {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--projects-label);
+  font-family: var(--projects-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.projects__index {
+  color: var(--projects-accent);
+  letter-spacing: 0.06em;
+}
+
+.projects__heading {
+  margin: 12px 0 0;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.projects__hint {
+  margin: 0;
+  color: var(--projects-label);
+  font-family: var(--projects-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+.projects__hint--touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .projects__hint--pointer {
+    display: none;
+  }
+
+  .projects__hint--touch {
+    display: inline;
+  }
+}
+
+/* The box the gallery spins in. */
+.projects__box {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  border: 1px solid rgb(0 0 0 / 0.06);
+  border-radius: 22px;
+  background: var(--projects-box);
+  overflow: hidden;
+}
+
+/* The box's height comes from the layout, so the gallery is pinned to its
+   edges rather than given a percentage height. */
+.projects__box > .circular-gallery {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+/* ---- Details of an open project ------------------------------------------ */
+
+.project {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  flex: 1 0 auto;
+  padding: 4px 28px 4px 0;
+  color: var(--projects-ink);
+}
+
+.project__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--projects-label);
+  font-family: var(--projects-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.project__index {
+  color: var(--projects-accent);
+  letter-spacing: 0.06em;
+}
+
+.project__tag {
+  margin-left: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--projects-accent);
+  border-radius: 999px;
+  color: var(--projects-accent);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.project__title {
+  margin: 8px 0 0;
+  font-size: clamp(1.75rem, min(3vw, 5.4vh), 2.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.project__tagline {
+  margin: 8px 0 0;
+  max-width: 56ch;
+  color: var(--projects-body);
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.55;
+}
+
+.project__group {
+  margin-top: clamp(14px, 2.2vh, 22px);
+}
+
+.project__heading {
+  margin: 0 0 8px;
+  color: var(--projects-label);
+  font-family: var(--projects-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.project__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project__stack li {
+  padding: 4px 10px;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.project__pending {
+  margin: 0;
+  color: var(--projects-label);
+  font-size: 14px;
+}
+
+.project__features {
+  display: grid;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two columns once there is room, so the list stays short. */
+@container (width >= 500px) {
+  .project__features {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Clear of the previous, next and close buttons in the corner. */
+  .project__label,
+  .project__title {
+    max-width: calc(100% - 96px);
+  }
+}
+
+.project__features li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--projects-body);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.project__features li::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--projects-accent);
+}
+
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(16px, 2.6vh, 26px);
+}
+
+.project__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--projects-ink);
+  border-radius: 999px;
+  color: var(--projects-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.project__link--primary {
+  background: var(--projects-ink);
+  color: #ffffff;
+}
+
+a.project__link:hover {
+  border-color: var(--projects-accent);
+  background: var(--projects-accent);
+  color: #ffffff;
+}
+
+a.project__link:focus-visible {
+  outline: 2px solid var(--projects-accent);
+  outline-offset: 3px;
+}
+
+.project__arrow {
+  transition: transform 0.2s ease;
+}
+
+a.project__link:hover .project__arrow {
+  transform: translate(2px, -2px);
+}
+
+.project__link--off {
+  border-style: dashed;
+  border-color: rgb(0 0 0 / 0.22);
+  color: var(--projects-label);
+  font-weight: 400;
+}
+
+/* ---- Smaller screens ------------------------------------------------------ */
+
+@media (width < 768px) {
+  .projects__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .projects__hint {
+    text-align: left;
+  }
+
+  .projects__box {
+    min-height: min(560px, 78svh);
+    border-radius: 18px;
+  }
+
+  .project {
+    justify-content: flex-start;
+    padding-right: 0;
+  }
+}

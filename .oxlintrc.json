@@ -4,5 +4,11 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/components/contact/Lanyard.tsx", "src/components/experience/SpotlightCard.tsx", "src/components/achievements/Folder.tsx", "src/components/about/LogoLoop.tsx"],
+      "rules": { "react/refs": "off" }
+    }
+  ]
 }

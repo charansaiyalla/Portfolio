@@ -27,6 +27,12 @@ export const LINKS = {
   linkedin: 'https://www.linkedin.com/in/charansaiyalla/',
   leetcode: 'https://leetcode.com/u/charansaiyalla/',
 
+  /**
+   * Public contact address: the Contact section's mailto link, and where the
+   * contact form's messages are addressed.
+   */
+  email: 'charanysai1307@gmail.com',
+
   /** Served from `public/resume.pdf`; replace that file to update the resume. */
   resume: '/resume.pdf',
 } as const;

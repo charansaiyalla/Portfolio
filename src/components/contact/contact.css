@@ -1,0 +1,347 @@
+/* ---------------------------------------------------------------------------
+   Contact: the ID card on its lanyard on the left (3D on wide screens, a
+   still image otherwise), the form on the right, on the About section's
+   near-black.
+   ------------------------------------------------------------------------ */
+
+.contact {
+  --contact-text: #ede9e4;
+  --contact-body: #aaa39d; /* 7.6:1 on the background */
+  --contact-label: #8c847e; /* 5.5:1 */
+  --contact-accent: #ff4b0b;
+  --contact-error: #ff8a66; /* 7.9:1 */
+  --contact-field: #110c0a;
+  --contact-line: rgb(237 233 228 / 0.16);
+  --contact-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --contact-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Slides up over the homepage like the sections before it, and fills at
+     least the screen below the navbar. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - var(--navbar-height));
+  min-height: calc(100svh - var(--navbar-height));
+  padding: clamp(28px, 5vh, 72px) 0;
+  overflow: hidden;
+  color: var(--contact-text);
+  font-family: var(--contact-sans);
+  background: #080505;
+}
+
+/* ---- The 3D card: the whole section, behind the form ------------------- */
+
+.contact__stage-wrap,
+.contact__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.contact__stage-wrap {
+  z-index: 0;
+}
+
+/* Just under the hanging card: the band hangs from 27% across, and the card
+   (60% of the height, from 24% down, plus the band's stretch) ends near 87%. */
+.contact__hint {
+  position: absolute;
+  left: 27%;
+  top: calc(88% + 4px);
+  margin: 0;
+  color: var(--contact-label);
+  font-family: var(--contact-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  animation: contact-hint-in 0.6s ease 1.6s both;
+}
+
+.contact__hint[data-hidden] {
+  opacity: 0;
+}
+
+.contact__hint-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .contact__hint-pointer {
+    display: none;
+  }
+
+  .contact__hint-touch {
+    display: inline;
+  }
+}
+
+@keyframes contact-hint-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ---- Layout -------------------------------------------------------------- */
+
+/* The form begins at about 52% of the width. The grid itself lets pointer
+   events through, so the card can be grabbed anywhere around the form. */
+.contact__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+  pointer-events: none;
+}
+
+.contact__content {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 520px;
+  pointer-events: auto;
+}
+
+.contact__card {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  width: min(100%, 340px);
+  margin: 0;
+  pointer-events: auto;
+}
+
+.contact__card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgb(237 233 228 / 0.08),
+    0 30px 60px rgb(0 0 0 / 0.5);
+  transform: rotate(-3deg);
+}
+
+/* ---- Heading ------------------------------------------------------------- */
+
+.contact__label {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--contact-label);
+  font-family: var(--contact-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.contact__index {
+  color: var(--contact-accent);
+  letter-spacing: 0.06em;
+}
+
+.contact__heading {
+  margin: 14px 0 12px;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.contact__dot {
+  color: var(--contact-accent);
+}
+
+.contact__lead {
+  margin: 0 0 clamp(18px, 3vh, 30px);
+  color: var(--contact-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ---- Form ---------------------------------------------------------------- */
+
+.contact-form {
+  display: grid;
+  gap: 14px;
+}
+
+.contact-form__field {
+  display: grid;
+  gap: 7px;
+}
+
+.contact-form__label {
+  color: var(--contact-label);
+  font-family: var(--contact-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.contact-form__input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--contact-line);
+  border-radius: 12px;
+  color: var(--contact-text);
+  font: inherit;
+  font-size: 15.5px;
+  line-height: 1.4;
+  background: var(--contact-field);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.contact-form__input--message {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.contact-form__input:hover {
+  border-color: rgb(237 233 228 / 0.28);
+}
+
+.contact-form__input:focus {
+  outline: none;
+  border-color: var(--contact-accent);
+  box-shadow: 0 0 0 3px rgb(255 75 11 / 0.22);
+}
+
+.contact-form__field[data-invalid] .contact-form__input {
+  border-color: var(--contact-error);
+}
+
+.contact-form__error {
+  margin: 0;
+  color: var(--contact-error);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.contact-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 6px;
+}
+
+.contact-form__actions .fold-send {
+  font-weight: 600;
+}
+
+.contact-form__actions .fold-send:focus-visible {
+  outline: 2px solid var(--contact-accent);
+  outline-offset: 4px;
+}
+
+.contact-form__status {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--contact-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.contact-form__status a {
+  color: var(--contact-text);
+  text-decoration-color: var(--contact-accent);
+  text-underline-offset: 3px;
+}
+
+/* ---- Links --------------------------------------------------------------- */
+
+.contact__links {
+  margin-top: clamp(20px, 3.4vh, 36px);
+  padding-top: 18px;
+  border-top: 1px solid var(--contact-line);
+}
+
+.contact__mail {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--contact-text);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--contact-accent);
+  text-underline-offset: 5px;
+}
+
+.contact__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact__social a {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--contact-body);
+  font-family: var(--contact-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.contact__social a span {
+  color: var(--contact-accent);
+}
+
+.contact__social a:hover {
+  color: var(--contact-text);
+}
+
+.contact__mail:focus-visible,
+.contact__social a:focus-visible {
+  outline: 2px solid var(--contact-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---- One column ---------------------------------------------------------- */
+
+@media (max-width: 899.98px) {
+  .contact__inner {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 56px;
+  }
+
+  .contact__content,
+  .contact__card {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .contact__content {
+    max-width: 560px;
+  }
+
+  .contact__card {
+    width: min(78%, 300px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__hint {
+    animation: none;
+  }
+
+  .contact__card img {
+    transform: none;
+  }
+}
