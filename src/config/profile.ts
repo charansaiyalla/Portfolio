@@ -17,6 +17,8 @@ export const PROFILE = {
   /** Hero, right column. */
   aiMl: {
     heading: '< AI / ML Engineering />',
+    /** On phones: plain, in the left heading's style, mirroring it. */
+    phoneHeading: 'AI / ML Engineering',
     skills: ['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'LLMs', 'RAG', 'Generative AI'],
   },
 

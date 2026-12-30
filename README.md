@@ -14,7 +14,7 @@ My personal portfolio: an editorial, interactive single-page site, designed and 
 - **Achievements:** hackathon, LeetCode and Smart Interviews milestones, and a folder of certificates that open full size.
 - **Contact:** a 3D ID card on a lanyard you can drag around, and a form that opens your email app with the message written out.
 
-The site is responsive and respects reduced-motion settings. Phone visitors first see a short note that it is best on a laptop, with a link to copy and a button to continue on the phone.
+The site is responsive and respects reduced-motion settings.
 
 ## Tech stack
 

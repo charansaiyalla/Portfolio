@@ -8,6 +8,13 @@
  * More scrolling while it moves just moves the target, so it never stops
  * short or lurches.
  *
+ * A trip to a section (the navbar, the logo, in-page links) is flown on a
+ * set course instead: it takes off gently, speeds up, and lands softly
+ * (ease-in-out), taking a little longer the further it goes. The landing
+ * point is measured again every frame, so it lands exactly even if the
+ * page above changes height on the way. Scrolling or touching during the
+ * flight takes over from it at once.
+ *
  * Touch scrolling is left to the browser (already smooth, with momentum),
  * as are scrolling inside boxes that scroll themselves, zooming (Ctrl +
  * wheel), sideways scrolling, and everything while the page is locked (the
@@ -25,6 +32,12 @@ const PAGE_SHARE = 0.875;
 /** Close enough to the target, and slow enough, to stop. */
 const REST_PX = 0.4;
 const REST_SPEED = 4;
+/** A flight's length: FLIGHT_BASE ms plus FLIGHT_PER ms for the square root
+ *  of the screens travelled (about 0.9s for one screen), within these. */
+const FLIGHT_BASE = 600;
+const FLIGHT_PER = 300;
+const FLIGHT_MIN = 500;
+const FLIGHT_MAX = 1600;
 
 const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 const clampTop = (top: number) => Math.min(Math.max(0, top), maxScroll());
@@ -38,8 +51,21 @@ let lastTime = 0;
 /** Where this engine last put the page, to tell its own scrolls apart. */
 let placed = -1;
 
+/** A flight on a set course: from where it set off to `to()`, measured
+ *  every frame, over `duration` ms from `start`. */
+interface Flight {
+  from: number;
+  to: () => number;
+  start: number;
+  duration: number;
+}
+let flight: Flight | null = null;
+
+/** Ease-in-out (quartic): a gentle take-off and a soft landing. */
+const takeOffAndLand = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+
 /** The page cannot scroll right now (the intro or the mobile menu lock it). */
-function locked() {
+export function locked(): boolean {
   const root = getComputedStyle(document.documentElement).overflowY;
   const body = getComputedStyle(document.body).overflowY;
   return root === 'hidden' || body === 'hidden';
@@ -57,6 +83,27 @@ function step(now: number) {
   // Seconds since the last frame, capped so a stalled tab cannot fling it.
   const dt = Math.min(0.034, (now - lastTime) / 1000 || 1 / 60);
   lastTime = now;
+
+  if (flight) {
+    const t = Math.min(1, Math.max(0, (now - flight.start) / flight.duration));
+    const to = clampTop(flight.to());
+    const next = flight.from + (to - flight.from) * takeOffAndLand(t);
+    // Kept, so that a scroll during the flight carries on at its speed.
+    velocity = (next - position) / dt;
+    position = next;
+    target = to;
+    if (t >= 1) {
+      flight = null;
+      velocity = 0;
+      frame = 0;
+    } else {
+      frame = requestAnimationFrame(step);
+    }
+    window.scrollTo({ top: position, behavior: 'instant' });
+    placed = window.scrollY;
+    return;
+  }
+
   target = clampTop(target);
   const pull = OMEGA * OMEGA * (target - position) - 2 * OMEGA * velocity;
   velocity += pull * dt;
@@ -86,10 +133,12 @@ export function smoothScrollTo(top: number): void {
   if (reducedMotion()) {
     cancelAnimationFrame(frame);
     frame = 0;
+    flight = null;
     window.scrollTo({ top: clampTop(top), behavior: 'instant' });
     return;
   }
   syncFromPage();
+  flight = null;
   target = clampTop(top);
   run();
 }
@@ -97,17 +146,43 @@ export function smoothScrollTo(top: number): void {
 /** Moves the glide's target by `delta` px. */
 function scrollByDelta(delta: number) {
   syncFromPage();
+  flight = null;
   target = clampTop(target + delta);
   run();
 }
 
+/** Whether a glide or a flight is moving the page right now. */
+export function isGliding(): boolean {
+  return frame !== 0;
+}
+
+/** Flies the page to `to()` px (measured again every frame). */
+function flyTo(to: () => number) {
+  if (reducedMotion()) {
+    smoothScrollTo(to());
+    return;
+  }
+  syncFromPage();
+  const screens = Math.abs(clampTop(to()) - position) / Math.max(1, window.innerHeight);
+  const duration = Math.min(FLIGHT_MAX, Math.max(FLIGHT_MIN, FLIGHT_BASE + FLIGHT_PER * Math.sqrt(screens)));
+  flight = { from: position, to, start: performance.now(), duration };
+  run();
+}
+
+/** Flies to the top of the page. */
+export function smoothScrollToTop(): void {
+  flyTo(() => 0);
+}
+
 /**
- * Glides to an element, stopping below the fixed navbar (its height is
- * the page's `scroll-padding-top`, navbar.css).
+ * Flies to an element, landing below the fixed navbar (its height is the
+ * page's `scroll-padding-top`, navbar.css).
  */
 export function smoothScrollToElement(element: Element): void {
-  const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  smoothScrollTo(element.getBoundingClientRect().top + window.scrollY - padding);
+  flyTo(() => {
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    return element.getBoundingClientRect().top + window.scrollY - padding;
+  });
 }
 
 /** An element between the event's target and the page that can itself scroll that way. */
@@ -162,6 +237,7 @@ function onTakeOver() {
   if (!frame) return;
   cancelAnimationFrame(frame);
   frame = 0;
+  flight = null;
   syncFromPage();
 }
 
@@ -174,6 +250,7 @@ export function initSmoothScroll(): () => void {
   return () => {
     cancelAnimationFrame(frame);
     frame = 0;
+    flight = null;
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('touchstart', onTakeOver);

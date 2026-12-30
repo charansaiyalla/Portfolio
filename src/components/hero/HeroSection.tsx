@@ -36,30 +36,20 @@ export function HeroSection({ revealed }: HeroSectionProps) {
             <SkillList skills={PROFILE.fullStack.skills} />
           </div>
 
-          {/* Phones only (hero.css): the name, a word to a line, in place of
-              the two text columns. The h1 above already names the page for
-              screen readers. */}
-          <p className="hero__name" aria-hidden="true">
-            {PROFILE.name.split(' ').map((word, index, words) => (
-              <span key={word} className="hero__name-line">
-                {word}
-                {index === words.length - 1 && <span className="hero__name-dot">.</span>}
-              </span>
-            ))}
-          </p>
-
           <div className="hero__portrait">
             <BlinkingPortrait alt={PROFILE.portraitAlt} active={revealed} />
           </div>
 
           <div className="hero__side hero__side--aiml">
             <TypedHeading
-              className="hero__heading hero__heading--code"
+              className="hero__heading hero__heading--code hero__heading--wide"
               text={PROFILE.aiMl.heading}
               active={revealed}
               delay={350}
               speed={28}
             />
+            {/* Phones only (hero.css), in place of the typed heading above. */}
+            <RisingHeading className="hero__heading hero__heading--phone" text={PROFILE.aiMl.phoneHeading} />
             <SkillList skills={PROFILE.aiMl.skills} />
           </div>
         </div>

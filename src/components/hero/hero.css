@@ -4,7 +4,7 @@
 
 /* Cinematic frame: the slim navbar on top and a black bar along the bottom,
    as tall as a 2.39:1 letterbox bar (never thinner than the navbar). Phones
-   and portrait screens have no bottom bar (below). */
+   and portrait screens get a bar of their own height (below). */
 :root {
   --cinema-ratio: 2.39;
   --bar-bottom: max(var(--navbar-height), calc((100svh - 100vw / var(--cinema-ratio)) / 2));
@@ -123,6 +123,11 @@
   letter-spacing: -0.03em;
 }
 
+/* The right heading as phones show it (below). */
+.hero__heading--phone {
+  display: none;
+}
+
 /* Each skill (with the dot after it) stays on one line; lines break
    between them. */
 .hero__skill {
@@ -150,11 +155,6 @@
   color: var(--hero-body);
   font-size: clamp(14px, 1.05vw, 16px);
   line-height: 1.6;
-}
-
-/* The name a word to a line: phones only (below). */
-.hero__name {
-  display: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -193,6 +193,11 @@
    (HeroText.tsx) behind a blinking caret that fades once it is done; then
    each side's
    skills appear one by one. */
+.rise__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .rise__char {
   display: inline-block;
   opacity: 0;
@@ -363,20 +368,16 @@
   }
 }
 
-/* Narrow or portrait screens: a 2.39:1 picture would be a thin strip, so
-   only the navbar frames the top and there is no bottom bar. */
+/* Narrow or portrait screens: a 2.39:1 letterbox bar would be a third of
+   the screen, so the bar takes a height of its own, and the name in it a
+   size that fills a phone's width (intro.css matches both). */
 @media (max-width: 767px), (max-aspect-ratio: 9/10) {
   :root {
-    --bar-bottom: 0px;
+    --bar-bottom: clamp(88px, 13svh, 128px);
   }
 
-  /* No name in a bar to run off, so no hold either. */
-  .hero-hold {
-    display: none;
-  }
-
-  .hero-frame-bottom {
-    display: none;
+  .hero-frame-bottom__name {
+    font-size: clamp(28px, 9vw, 48px);
   }
 }
 
@@ -400,87 +401,60 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Mobile: text stacks above the portrait, which stands on the separator.
+   Mobile: the laptop's composition, fitted to a phone. The two columns sit
+   side by side at the top (too narrow to flank the face), the portrait
+   stands on the name bar below them, wider than the screen so its
+   transparent margins are cropped, and the name bar and the hold work as
+   on laptops.
    ------------------------------------------------------------------------ */
 
 @media (max-width: 767px) {
-  /* Content stacks and can be taller than the screen: the hero is at least
-     a screen tall and scrolls normally. */
   .hero {
-    --portrait-w: min(112vw, 640px);
-
-    position: relative;
-    height: auto;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
+    --portrait-w: min(130vw, 640px, calc((var(--picture-h-rest) - 150px) / var(--portrait-ratio)));
   }
 
   .hero__stage {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 28px;
-    width: 100%;
-    height: auto;
-    padding: 40px 24px 0;
-    text-align: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 18px;
+    padding: 0 20px;
   }
 
-  /* Only the name and the portrait on phones: no text columns. */
+  /* At the top of the picture rather than at eye level. */
   .hero__side {
+    margin-top: clamp(20px, 4svh, 40px);
+  }
+
+  .hero__side--fullstack {
+    grid-column: 1;
+    padding-right: 0;
+  }
+
+  /* A mirror of the left column: right-aligned, at the same height. */
+  .hero__side--aiml {
+    grid-column: 2;
+    padding-left: 0;
+    text-align: right;
+  }
+
+  /* The right heading plain, in the left one's style, rising in the same
+     way, in place of the typed code-style one. */
+  .hero__heading--wide {
     display: none;
   }
 
-  /* The name, a word to a line, centred in the upper part of the screen:
-     the bold Inter Tight of the name in the laptop's bottom bar, in ink,
-     ending in the accent dot. It fades in with the portrait. */
-  .hero__name {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: clamp(12px, 5svh, 56px) 0 0;
-    font-family: var(--hero-sans);
-    font-size: clamp(52px, 18vw, 96px);
-    font-weight: 700;
-    line-height: 0.95;
-    letter-spacing: -0.035em;
-    opacity: 0;
-    translate: 0 10px;
-    transition:
-      opacity 0.7s ease 0.12s,
-      translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s;
-  }
-
-  .hero--revealed .hero__name {
-    opacity: 1;
-    translate: none;
-  }
-
-  .hero__name-line {
+  .hero__heading--phone {
     display: block;
-    white-space: nowrap;
   }
 
-  .hero__name-dot {
-    color: #ff4b0b;
+  /* Allowed to wrap onto two lines, at a size that reads on a phone. */
+  .hero__heading {
+    font-size: clamp(19px, 5.6vw, 26px);
+    line-height: 1.1;
+    white-space: normal;
   }
 
-  /* In the flow and wider than the screen: the transparent margins either
-     side of the figure are cropped by the hero, the figure itself is not. */
-  .hero__portrait {
-    position: relative;
-    bottom: auto;
-    left: auto;
-    flex: none;
-    margin: auto calc((100% - var(--portrait-w)) / 2) 0;
-    transform: none;
-  }
-}
-
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  .hero__name {
-    translate: none;
-    transition: opacity 0.3s ease;
+  /* Only the two headings on phones: no skills under them. */
+  .hero__text {
+    display: none;
   }
 }

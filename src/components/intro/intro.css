@@ -331,16 +331,11 @@
   transform: translateY(calc(100% - var(--intro-band)));
 }
 
-/* Narrow and portrait screens have no name bar (hero.css): the name gets a
-   band of its own, and the whole bottom half leaves with the top. */
+/* Narrow and portrait screens: the name bar has a height of its own and
+   the name a size of its own (hero.css); the name lands on it the same way. */
 @media (max-width: 767px), (max-aspect-ratio: 9/10) {
   .intro {
-    --intro-band: 120px;
-    --intro-name-size: clamp(30px, 9vw, 48px);
-  }
-
-  .intro--leaving .intro__panel--bottom {
-    transform: translateY(100%);
+    --intro-name-size: clamp(28px, 9vw, 48px);
   }
 }
 

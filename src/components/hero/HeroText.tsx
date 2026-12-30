@@ -6,20 +6,33 @@ const order = (index: number) => ({ '--i': index }) as CSSProperties;
 
 /**
  * A heading whose letters rise into place one after another once `active`
- * (hero.css). Screen readers get the heading as one word, not letters.
+ * (hero.css). Each word's letters are kept together, so where the heading
+ * wraps (phones) it breaks between words. Screen readers get the heading
+ * as words, not letters.
  */
 export function RisingHeading({ text, className }: { text: string; className: string }) {
+  // Each letter keeps its place in the whole text (spaces counted) for the
+  // stagger, as when the letters were not grouped.
+  const words: { word: string; start: number }[] = [];
+  let start = 0;
+  for (const word of text.split(' ')) {
+    words.push({ word, start });
+    start += [...word].length + 1;
+  }
   return (
     <h2 className={`${className} rise`} aria-label={text}>
-      {[...text].map((char, index) =>
-        char === ' ' ? (
-          ' '
-        ) : (
-          <span key={index} className="rise__char" style={order(index)} aria-hidden="true">
-            {char}
+      {words.map(({ word, start: first }, wordIndex) => (
+        <Fragment key={first}>
+          {wordIndex > 0 && ' '}
+          <span className="rise__word" aria-hidden="true">
+            {[...word].map((char, offset) => (
+              <span key={offset} className="rise__char" style={order(first + offset)}>
+                {char}
+              </span>
+            ))}
           </span>
-        ),
-      )}
+        </Fragment>
+      ))}
     </h2>
   );
 }

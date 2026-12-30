@@ -11,6 +11,9 @@ type Finish = 'glossy' | 'matte' | 'holographic' | 'metallic';
 type Metal = 'graphite' | 'silver' | 'gold';
 type Anchor = 'left' | 'center' | 'right';
 type ImageFit = 'cover' | 'contain';
+/** How a touch grabs the card: on the first touch ('tap'), or only on a
+ *  double-tap and hold ('double-tap'), so other touches scroll the page. */
+type TouchGrab = 'tap' | 'double-tap';
 type Rgb = [number, number, number];
 type Point = { clientX: number; clientY: number };
 
@@ -40,7 +43,15 @@ export interface LanyardProps {
   elasticity?: number;
   breeze?: number;
   interactive?: boolean;
+  /** Held still and hidden until this is true, so it can be set up ahead
+   *  of time and drop in (with `intro`) at once when shown. */
+  play?: boolean;
+  touchGrab?: TouchGrab;
   intro?: boolean;
+  /** Size and hang the card for only the top this-many CSS px of the canvas
+   *  (`size` and `strapLength` are shares of it); the canvas below is room
+   *  for the card to be pulled down into. Unset: the whole canvas. */
+  frameHeight?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -65,7 +76,10 @@ interface Settings {
   elasticity: number;
   breeze: number;
   interactive: boolean;
+  play: boolean;
+  touchGrab: TouchGrab;
   intro: boolean;
+  frameHeight?: number;
 }
 
 interface Images {
@@ -174,6 +188,13 @@ const BEVEL = 0.007;
 const JOINTS = 4;
 const NODE_WEIGHT = 1 / 0.05;
 const MAX_STEP = 1 / 960;
+/** The breeze, at full strength: a sideways push (as a share of gravity)
+ *  that swings the card a few degrees, a push to and fro a little weaker,
+ *  and the most the card turns away from facing front (radians). Each
+ *  rises and fades slowly, out of step with the others, like moving air. */
+const BREEZE_SWAY = 0.28;
+const BREEZE_DEPTH = 0.12;
+const BREEZE_TURN = 0.3;
 const ITERATIONS = 2;
 const SAMPLES = 72;
 const FOV = 24;
@@ -194,6 +215,12 @@ const FINISHES: Record<string, FinishLook> = {
 const BAND_COLUMNS = [0, 0.07, 0.93, 1];
 const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
 const FLIP_SPIN = 9;
+/** Double-tap grab: the second tap must start this soon after the first
+ *  ends, this close to it (CSS px); a first tap moves less than TAP_SLOP. */
+const DOUBLE_TAP_MS = 400;
+const DOUBLE_TAP_REACH = 40;
+const TAP_SLOP = 10;
+const TAP_MS = 350;
 
 const FOIL_VERTEX_HEAD = `
 varying vec2 vFoilUv;
@@ -782,8 +809,11 @@ const stepSimulation = (sim: Simulation, dt: number, physics: Physics, time: num
   const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6));
   const h = dt / steps;
   const { nodes, previous, velocities, body } = sim;
-  const windX = physics.breeze * (Math.sin(time * 0.53) * 0.7 + Math.sin(time * 1.31 + 1.7) * 0.3) * 3;
-  const windZ = physics.breeze * Math.sin(time * 0.37 + 0.6) * 2;
+  const air = physics.breeze * physics.gravity;
+  const windX = air * BREEZE_SWAY * (Math.sin(time * 0.53) * 0.6 + Math.sin(time * 1.13 + 1.7) * 0.25 + Math.sin(time * 0.23 + 0.4) * 0.15);
+  const windZ = air * BREEZE_DEPTH * (Math.sin(time * 0.37 + 0.6) * 0.7 + Math.sin(time * 0.91 + 2.3) * 0.3);
+  // The card turns a little away from where it faces, and back.
+  const sway = physics.breeze * BREEZE_TURN * (Math.sin(time * 0.43 + 0.3) * 0.65 + Math.sin(time * 1.07 + 1.1) * 0.35);
   const grab = sim.grab;
   const pin = scratch.pin;
   const nodeDrag = Math.exp(-physics.nodeDrag * h);
@@ -823,7 +853,7 @@ const stepSimulation = (sim: Simulation, dt: number, physics: Physics, time: num
     }
     if (!grab) {
       const spin = body.angular.dot(up);
-      body.angular.addScaledVector(up, (physics.twist * (sim.turn - sim.twist) - physics.twistDamping * spin) * h);
+      body.angular.addScaledVector(up, (physics.twist * (sim.turn + sway - sim.twist) - physics.twistDamping * spin) * h);
     }
     body.velocity.y -= physics.gravity * h;
     body.velocity.x += windX * 0.35 * h;
@@ -889,7 +919,10 @@ const Lanyard = ({
   elasticity = 0.5,
   breeze = 0.5,
   interactive = true,
+  play = true,
+  touchGrab = 'tap',
   intro = true,
+  frameHeight,
   className = '',
   style
 }: LanyardProps) => {
@@ -917,7 +950,10 @@ const Lanyard = ({
     elasticity,
     breeze,
     interactive,
-    intro
+    play,
+    touchGrab: touchGrab === 'double-tap' ? 'double-tap' : 'tap',
+    intro,
+    frameHeight
   };
 
   useEffect(() => {
@@ -983,15 +1019,24 @@ const Lanyard = ({
         .replace('#include <opaque_fragment>', `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`);
     };
 
+    // The faces lie a hair in front of the card's body; the polygon offset
+    // keeps them drawn in front of it even where the depth buffer is coarse
+    // (many phone GPUs), so the body never shows through them in stripes.
     const frontMaterial = new THREE.MeshPhysicalMaterial({
       map: frontTexture,
       normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06)
+      normalScale: new THREE.Vector2(0.06, 0.06),
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -4
     });
     const backMaterial = new THREE.MeshPhysicalMaterial({
       map: backTexture,
       normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06)
+      normalScale: new THREE.Vector2(0.06, 0.06),
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -4
     });
     frontMaterial.onBeforeCompile = injectFoil;
     backMaterial.onBeforeCompile = injectFoil;
@@ -1045,8 +1090,13 @@ const Lanyard = ({
     let visible = true;
     let alive = true;
     let placed = false;
+    /** Simulated time not yet stepped (less than one MAX_STEP). */
+    let pending = 0;
     let hovering = false;
     let press: Press | null = null;
+    /** Double-tap grab: a first tap on the card, then the window for the second. */
+    let tap: { x: number; y: number; time: number } | null = null;
+    let armed: { x: number; y: number; until: number } | null = null;
     let imageToken = 0;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -1081,13 +1131,22 @@ const Lanyard = ({
 
     const frameView = () => {
       const s = settingsRef.current!;
-      const aspect = view.width / view.height;
-      let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
+      // The card is framed for the top `frameHeight` px (or all) of the canvas.
+      const frameHeight = s.frameHeight && s.frameHeight < view.height ? s.frameHeight : view.height;
+      const frameAspect = view.width / frameHeight;
+      let frameWorld = layout.height / clamp(s.size, 0.15, 0.9);
       const minimumWidth = layout.width / 0.72;
-      if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
+      if (frameWorld * frameAspect < minimumWidth) frameWorld = minimumWidth / frameAspect;
+      const aspect = view.width / view.height;
+      const viewHeight = frameWorld * (view.height / frameHeight);
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
-      camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
+      const distance = viewHeight / 2 / Math.tan((FOV * Math.PI) / 360);
+      camera.position.set(0, 0, distance);
+      // A depth range fitted around the card, not 0.1 to 200, so the depth
+      // buffer's precision goes where the card is.
+      camera.near = distance * 0.2;
+      camera.far = distance * 5;
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
@@ -1096,7 +1155,7 @@ const Lanyard = ({
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
       const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
       const anchorY = viewHeight / 2 + 0.2;
-      const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+      const cardTop = viewHeight / 2 - frameWorld * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -1122,7 +1181,7 @@ const Lanyard = ({
         ring.position.set(0, layout.ringY, 0);
         applied.framingKey = '';
       }
-      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${s.frameHeight}|${view.width}|${view.height}`;
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) {
@@ -1147,6 +1206,10 @@ const Lanyard = ({
           images.strap = strap;
           paintFaces();
           repaintStrap();
+          // Shaders compiled and textures sent to the GPU now, even out of
+          // view, so the first frames on screen do not stall.
+          renderer.compile(scene, camera);
+          [frontTexture, backTexture, strapTexture].forEach(texture => renderer.initTexture(texture));
         });
       }
       const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
@@ -1178,6 +1241,7 @@ const Lanyard = ({
         clampMesh.geometry = buildClampGeometry(strapScale);
       }
       canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
+      canvas.style.visibility = s.play ? '' : 'hidden';
 
       applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
       start();
@@ -1299,11 +1363,23 @@ const Lanyard = ({
     const tick = (now: number) => {
       raf = 0;
       if (!alive) return;
-      const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
+      // Set up ahead of time: held, hidden, until `play` (apply() starts the
+      // loop again then).
+      if (!settingsRef.current!.play) return;
+      const frame = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
+      // Never more than a 30fps frame's worth, so a slow device is not
+      // given extra physics work on top of its slow frames.
+      // Stepped in whole, equal substeps (MAX_STEP each), the remainder kept
+      // for the next frame: substeps that change length from frame to frame
+      // feed the stiff strap a little energy, so a hanging card trembles.
+      pending += frame;
+      const steps = Math.floor(pending / MAX_STEP + 1e-6);
+      const dt = steps * MAX_STEP;
+      pending -= dt;
       time += dt;
       const current = physics();
-      stepSimulation(sim, dt, current, time);
+      if (steps > 0) stepSimulation(sim, dt, current, time);
       const body = sim.body;
       if (!Number.isFinite(body.position.x + body.position.y + body.position.z + body.quaternion.w)) {
         sim.grab = null;
@@ -1355,10 +1431,21 @@ const Lanyard = ({
       body.angular.addScaledVector(up, FLIP_SPIN * direction);
     };
 
+    const doubleTapTouch = (event: PointerEvent) =>
+      event.pointerType === 'touch' && settingsRef.current!.touchGrab === 'double-tap';
+    const isArmed = (x: number, y: number) =>
+      !!armed && performance.now() <= armed.until && Math.hypot(x - armed.x, y - armed.y) <= DOUBLE_TAP_REACH;
+
     const onPointerDown = (event: PointerEvent) => {
       if (!settingsRef.current!.interactive || event.button > 0) return;
       toPointer(event);
       const hit = pickCard();
+      // Double-tap grab: a first touch is left to scroll the page; if it is
+      // a tap on the card, the next touch there soon after grabs it.
+      if (doubleTapTouch(event) && !isArmed(event.clientX, event.clientY)) {
+        tap = hit ? { x: event.clientX, y: event.clientY, time: performance.now() } : null;
+        return;
+      }
       if (!hit) return;
       sim.grab = {
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
@@ -1376,6 +1463,7 @@ const Lanyard = ({
 
     const onPointerMove = (event: PointerEvent) => {
       if (!settingsRef.current!.interactive) return;
+      if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > TAP_SLOP) tap = null;
       toPointer(event);
       if (sim.grab) {
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
@@ -1389,8 +1477,17 @@ const Lanyard = ({
     };
 
     const onPointerUp = (event: PointerEvent) => {
+      if (tap) {
+        // A quick tap on the card opens the window for the second one.
+        const now = performance.now();
+        if (event.type === 'pointerup' && now - tap.time < TAP_MS) {
+          armed = { x: tap.x, y: tap.y, until: now + DOUBLE_TAP_MS };
+        }
+        tap = null;
+      }
       if (!sim.grab) return;
       sim.grab = null;
+      armed = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
       canvas.releasePointerCapture?.(event.pointerId);
@@ -1400,7 +1497,10 @@ const Lanyard = ({
 
     const onTouchStart = (event: TouchEvent) => {
       if (!settingsRef.current!.interactive || event.touches.length !== 1) return;
-      toPointer(event.touches[0]);
+      const touch = event.touches[0];
+      // Double-tap grab: only the grabbing touch keeps the page still.
+      if (settingsRef.current!.touchGrab === 'double-tap' && !sim.grab && !isArmed(touch.clientX, touch.clientY)) return;
+      toPointer(touch);
       if (pickCard()) event.preventDefault();
     };
 

@@ -4,7 +4,7 @@ import { NAV_SECTIONS, SPY_SECTION_IDS } from '../../config/navigation';
 import { LINKS } from '../../config/profile';
 import { useMagnetic, type MagnetOptions } from '../../hooks/useMagnetic';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { smoothScrollTo, smoothScrollToElement } from '../../utils/smoothScroll';
+import { smoothScrollToElement, smoothScrollToTop } from '../../utils/smoothScroll';
 import { LeetCodeIcon } from '../common/LeetCodeIcon';
 import { useScrollSpy } from './useScrollSpy';
 import './navbar.css';
@@ -136,10 +136,11 @@ export function Navbar({ visible }: NavbarProps) {
       const wasOpen = menuOpen;
       if (wasOpen) closeMenu(true);
 
-      // Glides there (instant with reduced motion; utils/smoothScroll).
+      // Flies there, taking off and landing gently (instant with reduced
+      // motion; utils/smoothScroll).
       const go = () => {
         if (id === 'home') {
-          smoothScrollTo(0);
+          smoothScrollToTop();
           return;
         }
         // Sections that are not built yet have no element: nothing to do.

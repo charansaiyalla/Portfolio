@@ -65,6 +65,12 @@
   opacity: 0;
 }
 
+/* Set up ahead of time, before the card drops: the hint comes in with it. */
+.contact__hint[data-waiting] {
+  opacity: 0;
+  animation: none;
+}
+
 .contact__hint-touch {
   display: none;
 }
@@ -333,6 +339,38 @@
 
   .contact__card {
     width: min(78%, 300px);
+  }
+
+  /* The 3D card hangs in a block of its own at the top, from the
+     section's top edge, with the form below it. The block only holds the
+     room: the stage itself reaches a screen's height down from the
+     section's top, behind the text, so the card can be pulled down behind
+     it, to the bottom of the screen, without being cut off. It is kept no
+     taller than the screen: phone browsers draw a taller layer in pieces,
+     and the animated canvas tore into stripes. */
+  .contact[data-live] {
+    --contact-frame: clamp(440px, 72svh, 600px);
+
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0;
+  }
+
+  .contact[data-live] .contact__stage-wrap {
+    position: static;
+    flex: none;
+    height: var(--contact-frame);
+  }
+
+  .contact__stage--narrow {
+    z-index: 0;
+    bottom: auto;
+    height: min(100%, 100lvh);
+  }
+
+  .contact__stage--narrow .contact__hint {
+    left: 50%;
+    top: calc(var(--contact-frame) * 0.88 + 4px);
   }
 }
 
