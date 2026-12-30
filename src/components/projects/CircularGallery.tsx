@@ -50,6 +50,19 @@ const SEGMENTS_X = 32;
 const SEGMENTS_Y = 24;
 const INTRO_SECONDS = 1.4;
 const WORLD_HEIGHT = 16.57;
+/** Phone-narrow boxes (below this width, CSS px) show the cards smaller and
+ *  closer, so the previous and next cards peek in at the sides and it is
+ *  clear there are more to swipe to. Wider boxes are left as they are. */
+const PEEK_BELOW = 600;
+/** In a phone-narrow box: the card's largest share of the box's width, the
+ *  gap between cards (a share of a card's width) and the edge fade. */
+const PEEK_CARD_SHARE = 0.56;
+const PEEK_GAP = 0.2;
+const PEEK_FADE = 0.04;
+/** The arc's half-width there, as a share of the box's width: a tighter
+ *  curve than wide boxes get, so the neighbours dip and tilt, their lower
+ *  inner corners showing beside the centre card. */
+const PEEK_ARC = 1.1;
 const STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 const VERTEX = `#version 300 es
@@ -452,12 +465,21 @@ export function CircularGallery({
       });
     };
 
+    const peeking = () => view.width < PEEK_BELOW;
+    /** The edge fade, softer in a phone-narrow box so the peeking cards show. */
+    const edgeFade = () => {
+      const s = settingsRef.current;
+      return peeking() ? Math.min(s.fadeEdges, PEEK_FADE) : s.fadeEdges;
+    };
+
     const measure = () => {
       const s = settingsRef.current;
+      const peek = peeking();
       const height = 0.6 * view.height * s.itemSize;
       const width = height * s.itemAspect;
-      const scale = Math.min(1, (view.width * 0.82) / width);
-      return { w: width * scale, h: height * scale, spacing: width * scale * (1 + s.gap) };
+      const scale = Math.min(1, (view.width * (peek ? PEEK_CARD_SHARE : 0.82)) / width);
+      const gap = peek ? PEEK_GAP : s.gap;
+      return { w: width * scale, h: height * scale, spacing: width * scale * (1 + gap) };
     };
 
     /**
@@ -491,7 +513,7 @@ export function CircularGallery({
       const s = settingsRef.current;
       if (!s.bend) return { y: 0, angle: 0 };
       const depth = (Math.abs(s.bend) * view.height) / WORLD_HEIGHT;
-      const half = Math.max(view.width, view.height * 1.9) / 2;
+      const half = peeking() ? view.width * PEEK_ARC : Math.max(view.width, view.height * 1.9) / 2;
       const radius = (half * half + depth * depth) / (2 * depth);
       const reach = Math.min(Math.abs(x), half, radius * 0.999);
       const arc = radius - Math.sqrt(radius * radius - reach * reach);
@@ -579,7 +601,7 @@ export function CircularGallery({
       gl.uniform2f(uniform('uResolution'), canvas.width, canvas.height);
       gl.uniform1f(uniform('uFocal'), view.height * 1.207 * ratio);
       gl.uniform1f(uniform('uWaveTime'), state.waveTime);
-      gl.uniform1f(uniform('uFade'), s.fadeEdges * (1 - state.open));
+      gl.uniform1f(uniform('uFade'), edgeFade() * (1 - state.open));
       gl.uniform3fv(uniform('uPlaceholder'), parse(s.textColor));
       gl.uniform3fv(uniform('uRingColor'), parse(s.textColor));
       gl.uniform1f(uniform('uRingWidth'), 2 * ratio);
@@ -627,9 +649,10 @@ export function CircularGallery({
       const s = settingsRef.current;
       ensurePool(metrics.spacing);
       const used = new Set<Label>();
+      const fadeEdges = edgeFade();
       const fade = (value: number) => {
-        if (s.fadeEdges <= 0) return 1;
-        const t = clamp(value / s.fadeEdges, 0, 1);
+        if (fadeEdges <= 0) return 1;
+        const t = clamp(value / fadeEdges, 0, 1);
         return t * t * t * (t * (t * 6 - 15) + 10);
       };
       if (s.showTitles) {
