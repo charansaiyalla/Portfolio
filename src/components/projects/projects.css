@@ -67,6 +67,10 @@
   letter-spacing: -0.03em;
 }
 
+.projects__dot {
+  color: var(--projects-accent);
+}
+
 .projects__hint {
   margin: 0;
   color: var(--projects-label);

@@ -263,6 +263,17 @@ html {
   display: none;
 }
 
+/* Narrower laptops: the five icons sit closer, clear of the centred links. */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .navbar__social {
+    gap: 0;
+  }
+
+  .navbar__icon {
+    width: 34px;
+  }
+}
+
 @media (max-width: 899.98px) {
   :root {
     --navbar-height: 56px;

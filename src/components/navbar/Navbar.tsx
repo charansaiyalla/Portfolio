@@ -44,6 +44,16 @@ function LinkedInIcon() {
   );
 }
 
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true" focusable="false">
+      <rect x="1.6" y="1.6" width="12.8" height="12.8" rx="3.7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8" cy="8" r="3.05" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="11.85" cy="4.15" r="0.95" fill="currentColor" />
+    </svg>
+  );
+}
+
 function ResumeIcon() {
   return (
     <svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true" focusable="false">
@@ -72,6 +82,7 @@ const SOCIAL: SocialLink[] = [
   { href: LINKS.github, label: 'GitHub profile (opens in a new tab)', name: 'GitHub', icon: <GitHubIcon /> },
   { href: LINKS.linkedin, label: 'LinkedIn profile (opens in a new tab)', name: 'LinkedIn', icon: <LinkedInIcon /> },
   { href: LINKS.leetcode, label: 'LeetCode profile (opens in a new tab)', name: 'LeetCode', icon: <LeetCodeIcon /> },
+  { href: LINKS.instagram, label: 'Instagram profile (opens in a new tab)', name: 'Instagram', icon: <InstagramIcon /> },
   { href: LINKS.resume, label: 'Resume (PDF, opens in a new tab)', name: 'Resume', icon: <ResumeIcon /> },
 ];
 

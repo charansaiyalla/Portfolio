@@ -39,8 +39,8 @@
   --top-gap: clamp(16px, 4vh, 48px);
 
   /* Fills the screen and stays put while the page scrolls: first through
-     the hold below while the name turns into the assistant button, then
-     while the next section (About) scrolls up over it. */
+     the hold below while the name's letters run off the bar, then while
+     the next section (About) scrolls up over it. */
   position: sticky;
   top: 0;
   z-index: 0;
@@ -266,8 +266,8 @@
 }
 
 /* The hold: empty page, nine tenths of a screen, between the hero and
-   About, scrolled through while the hero (sticky) stays in place: the name
-   turns into the assistant button over most of it, and the last fifth of a
+   About, scrolled through while the hero (sticky) stays in place: the name's
+   letters run off the bar over most of it, and the last fifth of a
    screen is a short pause on the finished homepage (main/useHeroMorph.ts).
    A block of its own, not a margin on the hero, which would end the hero's
    stickiness early. */
@@ -308,7 +308,7 @@
    off-white, sized to the bar, ending in the accent dot like the logo. The
    intro carries the name onto it (intro.css uses the same type and size),
    so it needs no entrance of its own. Scrolling, its letters run off one
-   by one into the bottom-right corner, where the assistant button pops up
+   by one into the bottom-right corner, fading as they arrive
    (useHeroMorph). */
 .hero-frame-bottom__name {
   position: relative;
@@ -370,8 +370,7 @@
     --bar-bottom: 0px;
   }
 
-  /* No name to turn into the assistant button, so no hold either: the
-     button is simply there. */
+  /* No name in a bar to run off, so no hold either. */
   .hero-hold {
     display: none;
   }

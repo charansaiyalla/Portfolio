@@ -11,8 +11,9 @@ import portfolioPortrait from '../assets/projects/portfolio-portrait.webp';
  * cropped to fill) or one of the drawn motifs. Give `image` instead to use a
  * ready-made card picture as it is (about 0.78 as wide as it is tall).
  *
- * Leave `github` or `live` out while there is no link: the panel then shows
- * it as not available yet.
+ * Leave `github` out while there is no repository: the panel then shows it
+ * as not available yet. Leave `live` out when there is no demo: the panel
+ * then leaves the Live demo link out.
  */
 
 export type CoverTheme = 'dark' | 'accent' | 'paper' | 'light';
@@ -58,7 +59,7 @@ export const PROJECTS: Project[] = [
       'Thread-safe storage engine shared by many clients at once',
       'TCP server with part of RESP2 and pipelining, plus a JSON HTTP API',
       'Saves to disk and recovers after a crash, with checksums',
-      'Experimental cluster: replication, hash-slot sharding and voted failover',
+      'Experimental cluster: replication, hash-slot sharding and manual failover',
       'Web GUI with a dashboard, command console, key browser and monitoring',
     ],
     github: 'https://github.com/charansaiyalla/MiniRedis',
@@ -91,7 +92,7 @@ export const PROJECTS: Project[] = [
     title: 'URL Shortener',
     category: 'Backend · APIs',
     tagline: 'A backend service that turns long URLs into short, shareable links.',
-    stack: [],
+    stack: ['Java 21', 'Spring Boot', 'Spring Security', 'PostgreSQL', 'Spring Data JPA / Hibernate', 'Redis', 'JWT', 'Docker', 'AWS', 'Maven'],
     features: [
       'Validates every submitted URL',
       'Generates a unique short code for each link',
@@ -99,6 +100,7 @@ export const PROJECTS: Project[] = [
       'Redirects visitors from the short link to the original URL',
       'Clear errors for invalid or unknown links',
     ],
+    github: 'https://github.com/charansaiyalla/MiniURL',
     focus: 'Backend · API engineering',
     cover: {
       theme: 'paper',
@@ -113,13 +115,14 @@ export const PROJECTS: Project[] = [
     stack: ['React', 'TypeScript', 'Vite', 'WebGL', 'CSS'],
     features: [
       'Editorial homepage built around a split painted and monochrome portrait',
-      'Scroll-driven animation that turns the name bar into an assistant button',
+      'Scroll-driven animation that sends the name bar\'s letters into the corner',
       'Spring-based smooth scrolling for the wheel, keyboard and navigation',
       'WebGL circular gallery for browsing projects',
       'Magnetic hover effects and a custom scroll gauge',
       'Responsive layouts with reduced-motion support',
     ],
     github: 'https://github.com/charansaiyalla/Portfolio',
+    live: 'https://charansaiyalla-portfolio.vercel.app/',
     focus: 'React · TypeScript · Vite',
     cover: { theme: 'light', art: { type: 'image', src: portfolioPortrait, focusX: 0.5 } },
   },

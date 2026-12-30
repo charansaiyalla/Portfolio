@@ -28,6 +28,7 @@ export const LINKS = {
   github: 'https://github.com/charansaiyalla',
   linkedin: 'https://www.linkedin.com/in/charansaiyalla/',
   leetcode: 'https://leetcode.com/u/charansaiyalla/',
+  instagram: 'https://www.instagram.com/charansaiyalla/',
 
   /**
    * Public contact address: the Contact section's mailto link, and where the

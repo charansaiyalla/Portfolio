@@ -72,13 +72,11 @@ function ProjectDetails({ project, index }: { project: Project; index: number })
         ) : (
           <span className="project__link project__link--off">GitHub · not available yet</span>
         )}
-        {project.live ? (
+        {project.live && (
           <a className="project__link" href={project.live} target="_blank" rel="noreferrer">
             Live demo
             <ArrowIcon />
           </a>
-        ) : (
-          <span className="project__link project__link--off">Live demo · not available yet</span>
         )}
       </div>
     </article>
@@ -110,6 +108,7 @@ export function ProjectsSection() {
             </p>
             <h2 id="projects-heading" className="projects__heading">
               Projects
+              <span className="projects__dot">.</span>
             </h2>
           </div>
           <p className="projects__hint">

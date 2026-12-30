@@ -28,6 +28,7 @@ const SOCIAL = [
   { href: LINKS.github, name: 'GitHub', label: 'GitHub profile (opens in a new tab)' },
   { href: LINKS.linkedin, name: 'LinkedIn', label: 'LinkedIn profile (opens in a new tab)' },
   { href: LINKS.leetcode, name: 'LeetCode', label: 'LeetCode profile (opens in a new tab)' },
+  { href: LINKS.instagram, name: 'Instagram', label: 'Instagram profile (opens in a new tab)' },
   { href: LINKS.resume, name: 'Resume', label: 'Resume (PDF, opens in a new tab)' },
 ];
 

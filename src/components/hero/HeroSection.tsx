@@ -18,7 +18,7 @@ interface HeroSectionProps {
  * engineering and its topics on the right, framed by the navbar on top and
  * a cinema bar along the bottom.
  * It fills the screen and stays put while the page scrolls: first for a
- * while on its own, as the name in the bar turns into the assistant button
+ * while on its own, as the name's letters run off the bar into the corner
  * and the picture pushes the bar away (main/useHeroMorph.ts), then while
  * the About section scrolls up over it.
  */
@@ -67,7 +67,7 @@ export function HeroSection({ revealed }: HeroSectionProps) {
         {/* Cinematic frame: the bottom bar. It slides up once the intro has
             finished and carries the name, ending in the accent dot like the CS.
             logo. Scrolling, its black squeezes away to the bottom edge while
-            the name turns into the assistant button (useHeroMorph). The
+            the name's letters run off into the corner (useHeroMorph). The
             visually hidden h1 above already gives the name to screen readers. */}
         <div className={`hero-frame-bottom${revealed ? ' hero-frame-bottom--revealed' : ''}`} aria-hidden="true">
           <div className="hero-frame-bottom__fill" />
@@ -82,8 +82,8 @@ export function HeroSection({ revealed }: HeroSectionProps) {
         </div>
       </section>
 
-      {/* Scrolled through while the hero stays and the name turns into the
-          assistant button (hero.css, useHeroMorph). */}
+      {/* Scrolled through while the hero stays and the name's letters run
+          off the bar (hero.css, useHeroMorph). */}
       <div className="hero-hold" aria-hidden="true" />
     </>
   );
