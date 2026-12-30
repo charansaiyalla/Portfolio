@@ -5,6 +5,8 @@
 
 export const PROFILE = {
   name: 'Charan Sai Yalla',
+  /** Shown by the intro while it loads; it then turns into the name. */
+  loadingText: 'Portfolio is being cooked',
 
   /** Hero, left column. */
   fullStack: {

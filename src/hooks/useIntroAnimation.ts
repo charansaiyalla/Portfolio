@@ -4,12 +4,13 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 /**
  * loading → revealing → done
  *
- *   loading    the name writes itself in as the line fills, in step
- *              (LOAD_DURATION); the accent dot lands, then the intro reports
- *              back
+ *   loading    "Portfolio is being cooked" while the line fills and the
+ *              counter runs to 100% (LOAD_DURATION), then the intro
+ *              reports back
  *   revealing  the intro splits open (REVEAL_DURATION): its top half lifts
- *              away and its bottom half settles into the homepage's name bar
- *              while the navbar slides in (with reduced motion it just fades)
+ *              away and its bottom half settles into the homepage's name bar,
+ *              the loading text turning into the name on the way, while the
+ *              navbar slides in (with reduced motion it just fades)
  *   done       the intro is removed, the homepage's own bars in its place
  *
  * The loading part plays once per browser session (tab). On a reload in the
@@ -23,7 +24,7 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
  */
 export type IntroPhase = 'loading' | 'revealing' | 'done';
 
-/** From the name's first letter rising to its last one landing. */
+/** The line filling from 0 to 100%. */
 const LOAD_DURATION = 1300;
 const LOAD_DURATION_REDUCED = 700;
 /** The split once loading completes (intro.css: 1s, plus a beat for the

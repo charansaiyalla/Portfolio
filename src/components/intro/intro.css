@@ -135,18 +135,93 @@
   white-space: nowrap;
 }
 
-/* Letters rise into place one after another, coming into focus. Laid out
-   exactly like the name bar's letters (common/Letters.tsx), which this
-   name lands on. */
-.intro__char {
+/* The loading text and the name share the band's one cell: the name forms
+   where the text was. */
+.intro__cooking,
+.intro__name-run {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+
+/* While loading: "Portfolio is being cooked", smaller than the name, its
+   letters rising into place one after another, then three accent dots
+   ticking. */
+.intro__cooking {
+  font-size: calc(var(--intro-name-size) * 0.6);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.intro__cook-char {
   display: inline-block;
-  /* Timing set by IntroScreen.tsx, so the last letter lands exactly as the
-     progress reaches 100%. */
   animation: intro-rise var(--rise-duration) cubic-bezier(0.22, 1, 0.36, 1)
     calc(var(--rise-start) + var(--i) * var(--rise-stagger)) both;
 }
 
-/* The accent dot lands when loading reaches 100%. */
+.intro__cook-dots {
+  margin-left: 0.04em;
+  color: var(--intro-accent);
+}
+
+.intro__cook-dots span {
+  display: inline-block;
+  animation: intro-tick 1.2s ease-in-out infinite;
+}
+
+.intro__cook-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.intro__cook-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes intro-tick {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+/* As the screen splits, the loading text dissolves, letter by letter. */
+.intro--leaving .intro__cook-char,
+.intro--leaving .intro__cook-dots {
+  animation: intro-dissolve 0.38s ease-in calc(var(--i, 25) * 10ms) both;
+}
+
+@keyframes intro-dissolve {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-0.35em);
+    filter: blur(6px);
+  }
+}
+
+/* The name's letters: laid out exactly like the name bar's
+   (common/Letters.tsx), which this name lands on. Hidden while loading;
+   during the split they appear one by one, scrambling, and settle into
+   the name (IntroScreen.tsx). */
+.intro__char {
+  display: inline-block;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.intro--formed .intro__char {
+  opacity: 1;
+}
+
+/* The accent dot lands once the name has formed. */
 .intro__dot {
   display: inline-block;
   color: var(--intro-accent);
@@ -155,7 +230,7 @@
   transform-origin: 50% 85%;
 }
 
-.intro--complete .intro__dot {
+.intro--formed .intro__dot {
   opacity: 1;
   transform: none;
   transition:
@@ -164,12 +239,12 @@
 }
 
 /* Already played this session (IntroScreen.tsx): everything starts in place,
-   the line full, and only the split plays. */
-.intro--instant .intro__row,
-.intro--instant .intro__char {
+   the line full and the name formed, and only the split plays. */
+.intro--instant .intro__row {
   animation: none;
 }
 
+.intro--instant .intro__char,
 .intro--instant .intro__dot {
   transition: none;
 }
@@ -279,11 +354,24 @@
   }
 }
 
-/* Reduced motion: no rising letters or split; the intro simply fades. */
+/* Reduced motion: no rising, ticking or scrambling letters, and no split;
+   the intro simply fades, the name in place of the loading text. */
 @media (prefers-reduced-motion: reduce) {
   .intro__row,
-  .intro__char {
+  .intro__cook-char,
+  .intro__cook-dots span,
+  .intro--leaving .intro__cook-char,
+  .intro--leaving .intro__cook-dots {
     animation: none;
+  }
+
+  .intro--leaving .intro__cooking {
+    opacity: 0;
+  }
+
+  .intro__char,
+  .intro__dot {
+    transition: none;
   }
 
   .intro {
