@@ -7,6 +7,19 @@
     <meta name="theme-color" content="#080505" />
     <meta name="description" content="Charan Sai Yalla — developer portfolio" />
     <title>Charan Sai Yalla</title>
+    <script>
+      // A blog opened directly: its saved theme (blogs/reading.ts) from the
+      // first paint, so a dark page does not flash white while it loads.
+      try {
+        if (/^\/blogs(\/|$)/.test(location.pathname)) {
+          var theme = (JSON.parse(localStorage.getItem('blog-reading') || '{}') || {}).theme;
+          // Light unless the reader picked another; "auto" follows the device.
+          if (theme === 'auto') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          else if (theme !== 'sepia' && theme !== 'dark') theme = 'light';
+          document.documentElement.dataset.blogTheme = theme;
+        }
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -18,6 +18,11 @@ import {
   SORTS,
   type SortId,
 } from './posts';
+import { canContinue, useAllProgress } from './progress';
+import { nextTheme, setReading, useDocumentTheme, useShownTheme } from './reading';
+import { ThemeToggle } from './ThemeToggle';
+import { ShortcutsHelp } from './ShortcutsHelp';
+import { useShortcuts, type Shortcut } from './useShortcuts';
 import { SortMenu } from './SortMenu';
 import './blogs.css';
 
@@ -62,6 +67,29 @@ export default function BlogsPage() {
   const [{ query, category, sort }, setFilters] = useState(readParams);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchId = useId();
+  const theme = useShownTheme();
+  useDocumentTheme(theme);
+  const progress = useAllProgress();
+  const readCount = POSTS.filter((post) => progress[post.slug]?.read).length;
+
+  const shortcuts: Shortcut[] = [
+    {
+      keys: ['/'],
+      label: 'Search',
+      match: ['/'],
+      run: () => {
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      },
+    },
+    {
+      keys: ['t'],
+      label: 'Next theme',
+      match: ['t', 'T'],
+      run: () => setReading({ theme: nextTheme(theme) }),
+    },
+  ];
+  const help = useShortcuts(shortcuts);
 
   // Every post's text, so the search finds any word in a post. Fetched in
   // the background as the page opens (small files; opening a post is then
@@ -104,18 +132,22 @@ export default function BlogsPage() {
   let status: string;
   if (POSTS.length === 0) status = '';
   else if (results.length === 0) status = 'No blogs found';
-  else if (!filtered) status = `${results.length} ${results.length === 1 ? 'blog' : 'blogs'}`;
+  else if (!filtered)
+    status = `${results.length} ${results.length === 1 ? 'blog' : 'blogs'}${readCount ? ` · ${readCount} read` : ''}`;
   else status = `${results.length} of ${POSTS.length} ${POSTS.length === 1 ? 'blog' : 'blogs'}`;
 
   return (
-    <main className="blog-page blogs" aria-labelledby="blogs-heading">
+    <main className="blog-page blogs" data-theme={theme} aria-labelledby="blogs-heading">
       <div className="blog-page__inner">
         <header className="blogs__header">
-          <p className="blog-page__label">
-            <span className="blog-page__index">06</span>
-            <span aria-hidden="true">/</span>
-            BLOGS
-          </p>
+          <div className="blog-page__top">
+            <p className="blog-page__label">
+              <span className="blog-page__index">06</span>
+              <span aria-hidden="true">/</span>
+              BLOGS
+            </p>
+            <ThemeToggle />
+          </div>
           <h1 id="blogs-heading" className="blog-page__heading">
             Technical Blogs<span className="blog-page__dot">.</span>
           </h1>
@@ -180,6 +212,8 @@ export default function BlogsPage() {
           <ul className="blogs__grid">
             {results.map((post, index) => {
               const number = partNumber(post);
+              const saved = progress[post.slug];
+              const continuing = canContinue(saved) && saved !== undefined;
               return (
                 <li key={post.slug} className="blogs__item" style={{ '--i': Math.min(index, 8) } as CSSProperties}>
                   <RouteLink to={`/blogs/${post.slug}`} className="blog-card">
@@ -213,6 +247,21 @@ export default function BlogsPage() {
                       <span aria-hidden="true">·</span>
                       <span>{readingTime(post.readingMinutes)}</span>
                     </span>
+                    {/* Where the reader is with it: read, or part-way. */}
+                    {(saved?.read || continuing) && (
+                      <span className="blog-card__progress" data-read={saved?.read || undefined}>
+                        {continuing && saved ? (
+                          <>
+                            <span className="blog-card__bar" aria-hidden="true">
+                              <span style={{ width: `${Math.round(saved.progress * 100)}%` }} />
+                            </span>
+                            Continue · {Math.round(saved.progress * 100)}%
+                          </>
+                        ) : (
+                          <>✓ Read</>
+                        )}
+                      </span>
+                    )}
                     <span className="blog-card__arrow" aria-hidden="true">
                       ↗
                     </span>
@@ -244,6 +293,7 @@ export default function BlogsPage() {
           </div>
         )}
       </div>
+      <ShortcutsHelp open={help.helpOpen} onClose={help.closeHelp} shortcuts={shortcuts} />
     </main>
   );
 }

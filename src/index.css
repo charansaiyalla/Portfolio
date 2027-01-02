@@ -81,6 +81,17 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* While a blog page is open: the page's theme past its ends, behind it
+   while it loads, and in the browser's own controls (blogs/reading.ts). */
+:root[data-blog-theme='sepia'] {
+  background: #f6eedf;
+}
+
+:root[data-blog-theme='dark'] {
+  background: #121010;
+  color-scheme: dark;
+}
+
 /* While a blog page's code loads, and if it cannot be (App.tsx,
    router/PageLoadBoundary.tsx). */
 .page-loading,
@@ -88,6 +99,10 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   background: #ffffff;
+}
+
+:root[data-blog-theme] .page-loading {
+  background: transparent;
 }
 
 .page-failed {
@@ -192,6 +207,23 @@ body {
   animation-duration: 0.3s;
   /* Held at the end, so the old picture does not come back. */
   animation-fill-mode: both;
+}
+
+/* A new theme for the blogs (blogs/reading.ts): a soft cross-fade. */
+:root[data-theme-fade]::view-transition-old(root),
+:root[data-theme-fade]::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: ease;
+}
+
+/* The Blogs page's theme button turns on its own, over the cross-fade. */
+::view-transition-group(theme-toggle),
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+::view-transition-old(theme-toggle) {
+  display: none;
 }
 
 /* A phone's screen is narrower: a shorter trip. */
