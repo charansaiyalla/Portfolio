@@ -232,6 +232,15 @@ function onKeyDown(event: KeyboardEvent) {
   else scrollByDelta(move);
 }
 
+/** Ends a glide at once, where it is (a new page is shown). */
+export function stopSmoothScroll(): void {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  flight = null;
+  velocity = 0;
+  position = target = window.scrollY;
+}
+
 /** A press or touch takes the page back from a glide at once. */
 function onTakeOver() {
   if (!frame) return;

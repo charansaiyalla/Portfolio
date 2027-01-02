@@ -13,5 +13,8 @@ export const NAV_SECTIONS = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
+/** Pages of their own, after the sections. */
+export const NAV_PAGES = [{ path: '/blogs', label: 'Blogs' }] as const;
+
 /** Sections the scroll spy watches: all of them, Home (the hero) first. */
 export const SPY_SECTION_IDS = NAV_SECTIONS.map((section) => section.id);

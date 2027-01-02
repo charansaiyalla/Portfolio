@@ -5,6 +5,8 @@
    ------------------------------------------------------------------------ */
 
 .scroll-progress {
+  /* Stays in place while the pages slide (index.css). */
+  view-transition-name: scroll-progress;
   --progress: 0;
   --sp-accent: #ff4b0b;
   --sp-track: rgb(128 124 120 / 0.3);

@@ -1,0 +1,426 @@
+/* ---------------------------------------------------------------------------
+   A blog post: one readable column on the portfolio's white. Headings in
+   the portfolio's sans, code and small labels in its mono, links and small
+   marks in its orange. Colours come from .blog-page (blogs.css).
+   ------------------------------------------------------------------------ */
+
+.post__inner {
+  width: 100%;
+  max-width: calc(720px + 2 * clamp(20px, 5vw, 64px));
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+.post__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.post__back svg {
+  transition: transform 0.3s var(--blog-ease);
+}
+
+.post__back:hover {
+  color: var(--blog-ink);
+}
+
+.post__back:hover svg {
+  transform: translateX(-3px);
+}
+
+.post__back:focus-visible,
+.post__pager-link:focus-visible,
+.post__body a:focus-visible {
+  outline: 2px solid var(--blog-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.post__missing-title {
+  margin-top: clamp(24px, 4vh, 40px);
+}
+
+/* ---- Header ------------------------------------------------------------------ */
+
+.post__header {
+  margin-top: clamp(24px, 4vh, 40px);
+  padding-bottom: clamp(24px, 4vh, 36px);
+  border-bottom: 1px solid var(--blog-border);
+}
+
+.post__category {
+  margin: 0;
+  color: var(--blog-accent-ink);
+  font-family: var(--blog-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.post__series {
+  color: var(--blog-muted);
+}
+
+.post__title {
+  margin: 14px 0 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* "01." before a part's title, in the accent, as the section headings end
+   in an orange dot. */
+.post__number {
+  color: var(--blog-accent);
+}
+
+.post__description {
+  margin: 16px 0 0;
+  color: var(--blog-muted);
+  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  line-height: 1.55;
+}
+
+.post__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+/* ---- The text ---------------------------------------------------------------- */
+
+.post__body {
+  padding-top: clamp(8px, 2vh, 16px);
+  color: var(--blog-body);
+  font-size: clamp(1rem, 1.2vw, 1.0625rem);
+  line-height: 1.75;
+  overflow-wrap: break-word;
+  animation: post-body-in 0.5s var(--blog-ease) both;
+}
+
+@keyframes post-body-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.post__body > :first-child {
+  margin-top: clamp(20px, 3vh, 28px);
+}
+
+.post__body p,
+.post__body ul,
+.post__body ol,
+.post__body blockquote,
+.post__body pre,
+.post__body .post__table,
+.post__body figure,
+.post__body hr {
+  margin: 1.25em 0 0;
+}
+
+.post__body h2,
+.post__body h3,
+.post__body h4,
+.post__body h5,
+.post__body h6 {
+  color: var(--blog-ink);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  scroll-margin-top: calc(var(--navbar-height) + 16px);
+}
+
+.post__body h1,
+.post__body h2 {
+  margin: 2em 0 0;
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.post__body h1 {
+  color: var(--blog-ink);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.post__body h3 {
+  margin: 1.75em 0 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.375rem);
+  line-height: 1.3;
+}
+
+.post__body h4,
+.post__body h5,
+.post__body h6 {
+  margin: 1.5em 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.post__body strong {
+  color: var(--blog-ink);
+  font-weight: 600;
+}
+
+.post__body a {
+  color: var(--blog-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--blog-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.post__body a:hover {
+  color: var(--blog-accent-ink);
+}
+
+.post__body ul,
+.post__body ol {
+  padding-left: 1.4em;
+}
+
+.post__body li + li,
+.post__body li > ul,
+.post__body li > ol {
+  margin-top: 0.4em;
+}
+
+.post__body li::marker {
+  color: var(--blog-accent);
+}
+
+.post__body ol > li::marker {
+  font-family: var(--blog-mono);
+  font-size: 0.9em;
+}
+
+.post__body li > p {
+  margin-top: 0.5em;
+}
+
+.post__body input[type='checkbox'] {
+  margin: 0 0.5em 0 0;
+  accent-color: var(--blog-accent);
+}
+
+.post__body blockquote {
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--blog-accent);
+  color: var(--blog-muted);
+}
+
+.post__body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.post__body hr {
+  height: 1px;
+  margin-block: 2.5em;
+  border: 0;
+  background: var(--blog-border);
+}
+
+.post__body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em auto 0;
+  border-radius: 12px;
+}
+
+/* Inline code. */
+.post__body code {
+  font-variant-ligatures: none;
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--blog-border);
+  border-radius: 6px;
+  background: var(--blog-box);
+  color: var(--blog-ink);
+  font-family: var(--blog-mono);
+  font-size: 0.86em;
+}
+
+/* Code blocks: on the portfolio's black, scrolling sideways when long. */
+.post__body pre {
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #110c0a;
+  color: #ede9e4;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 4;
+  /* The code as typed: "=>" stays two characters, not an arrow. */
+  font-variant-ligatures: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+
+.post__body pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+
+/* Tables: a box of their own (markdown.ts) that scrolls sideways when too
+   wide for the column. */
+.post__table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--blog-border);
+  border-radius: 12px;
+}
+
+.post__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.post__table th,
+.post__table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--blog-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.post__table th {
+  background: var(--blog-box);
+  color: var(--blog-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.post__table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* While the text loads: a few soft lines where it will be. */
+.post__loading {
+  height: 240px;
+  margin-top: clamp(24px, 4vh, 36px);
+  border-radius: 12px;
+  background:
+    linear-gradient(var(--blog-box) 0 0) 0 0 / 100% 18px no-repeat,
+    linear-gradient(var(--blog-box) 0 0) 0 36px / 92% 18px no-repeat,
+    linear-gradient(var(--blog-box) 0 0) 0 72px / 96% 18px no-repeat,
+    linear-gradient(var(--blog-box) 0 0) 0 108px / 60% 18px no-repeat,
+    linear-gradient(var(--blog-box) 0 0) 0 162px / 94% 18px no-repeat,
+    linear-gradient(var(--blog-box) 0 0) 0 198px / 80% 18px no-repeat;
+}
+
+.post__failed {
+  margin-top: clamp(24px, 4vh, 36px);
+}
+
+/* ---- Previous / Next and back ------------------------------------------------ */
+
+.post__pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: clamp(48px, 8vh, 72px);
+  padding-top: clamp(24px, 4vh, 32px);
+  border-top: 1px solid var(--blog-border);
+}
+
+.post__pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--blog-border);
+  border-radius: 14px;
+  background: var(--blog-box);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    transform 0.35s var(--blog-ease);
+}
+
+.post__pager-link:hover {
+  border-color: var(--blog-border-hover);
+  transform: translateY(-2px);
+}
+
+.post__pager-link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.post__pager-label {
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.post__pager-title {
+  color: var(--blog-ink);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.post__footer {
+  margin-top: clamp(24px, 4vh, 36px);
+}
+
+@media (max-width: 640px) {
+  .post__pager {
+    grid-template-columns: 1fr;
+  }
+
+  .post__pager > span[aria-hidden='true'] {
+    display: none;
+  }
+
+  .post__pager-link--next {
+    grid-column: auto;
+  }
+
+  .post__body pre {
+    margin-inline: calc(-1 * clamp(20px, 5vw, 64px));
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post__body {
+    animation: none;
+  }
+
+  .post__pager-link,
+  .post__back svg {
+    transition: none;
+  }
+
+  .post__pager-link:hover,
+  .post__back:hover svg {
+    transform: none;
+  }
+}

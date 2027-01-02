@@ -13,15 +13,19 @@ interface MainScreenProps {
   inert?: boolean;
   /** True once the intro has handed over; the hero becomes interactive. */
   revealed: boolean;
+  /** Kept, but not shown, while a blog page is open (App.tsx): coming back
+   *  is instant and finds everything as it was left. */
+  hidden?: boolean;
 }
 
 /** The page revealed after the intro. Later sections are added here. */
-export function MainScreen({ inert, revealed }: MainScreenProps) {
+export function MainScreen({ inert, revealed, hidden }: MainScreenProps) {
   const mainRef = useRef<HTMLElement>(null);
-  useHeroMorph(mainRef, revealed);
+  // Measured again when shown again (the window may have changed meanwhile).
+  useHeroMorph(mainRef, revealed && !hidden);
 
   return (
-    <main ref={mainRef} className="main-screen" inert={inert}>
+    <main ref={mainRef} className="main-screen" inert={inert} hidden={hidden}>
       <HeroSection revealed={revealed} />
       <AboutSection />
       <ProjectsSection />

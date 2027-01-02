@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import { NAV_SECTIONS, SPY_SECTION_IDS } from '../../config/navigation';
+import { NAV_PAGES, NAV_SECTIONS, SPY_SECTION_IDS } from '../../config/navigation';
 import { LINKS } from '../../config/profile';
 import { useMagnetic, type MagnetOptions } from '../../hooks/useMagnetic';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { RouteLink } from '../../router/RouteLink';
+import { navigate, type Route } from '../../router/router';
 import { smoothScrollToElement, smoothScrollToTop } from '../../utils/smoothScroll';
 import { LeetCodeIcon } from '../common/LeetCodeIcon';
 import { useScrollSpy } from './useScrollSpy';
@@ -20,6 +22,9 @@ const MOBILE_QUERY = '(max-width: 899.98px)';
 interface NavbarProps {
   /** The bar slides in and its links are usable; until then it is hidden and inert. */
   visible: boolean;
+  /** The page showing: on the portfolio the section links scroll; elsewhere
+   *  (the blogs) they lead back to the portfolio, at that section. */
+  route: Route;
 }
 
 function GitHubIcon() {
@@ -90,12 +95,17 @@ const SOCIAL: SocialLink[] = [
  * Fixed top navigation: a slim black bar with the monogram in the left
  * corner, section links in the centre and profile icons in the right corner;
  * always the same slim height. Links scroll to their sections (offset for the bar via scroll-padding-top in navbar.css) and the
- * section being read is highlighted. On small screens the links move into a
- * menu panel behind a hamburger button.
+ * section being read is highlighted. Blogs, after them, is a page of its
+ * own. On small screens the links move into a menu panel behind a
+ * hamburger button.
  */
-export function Navbar({ visible }: NavbarProps) {
+export function Navbar({ visible, route }: NavbarProps) {
+  const onHome = route.name === 'home';
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const { scrolled, active } = useScrollSpy(SPY_SECTION_IDS, NAVBAR_HEIGHT, visible);
+  const spy = useScrollSpy(SPY_SECTION_IDS, NAVBAR_HEIGHT, visible && onHome);
+  const active = onHome ? spy.active : null;
+  // Off the portfolio the bar always has its bottom edge.
+  const scrolled = spy.scrolled || !onHome;
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const socialRef = useRef<HTMLDivElement>(null);
@@ -136,6 +146,12 @@ export function Navbar({ visible }: NavbarProps) {
       const wasOpen = menuOpen;
       if (wasOpen) closeMenu(true);
 
+      // From another page: back to the portfolio, opening at that section.
+      if (!onHome) {
+        navigate(id === 'home' ? '/' : `/#${id}`);
+        return;
+      }
+
       // Flies there, taking off and landing gently (instant with reduced
       // motion; utils/smoothScroll).
       const go = () => {
@@ -151,14 +167,17 @@ export function Navbar({ visible }: NavbarProps) {
       if (wasOpen) requestAnimationFrame(go);
       else go();
     },
-    [menuOpen, closeMenu],
+    [menuOpen, closeMenu, onHome],
   );
 
-  const renderLinks = () =>
-    NAV_SECTIONS.map(({ id, label }) => (
+  const sectionHref = (id: string) => (onHome ? `#${id}` : id === 'home' ? '/' : `/#${id}`);
+  const onBlogs = route.name === 'blogs' || route.name === 'post';
+
+  const renderLinks = () => [
+    ...NAV_SECTIONS.map(({ id, label }) => (
       <li key={id}>
         <a
-          href={`#${id}`}
+          href={sectionHref(id)}
           className="navbar__link"
           aria-current={active === id ? 'location' : undefined}
           onClick={(event) => scrollToSection(event, id)}
@@ -166,7 +185,22 @@ export function Navbar({ visible }: NavbarProps) {
           {label}
         </a>
       </li>
-    ));
+    )),
+    ...NAV_PAGES.map(({ path, label }) => (
+      <li key={path}>
+        <RouteLink
+          to={path}
+          className="navbar__link"
+          aria-current={onBlogs ? (route.name === 'blogs' ? 'page' : 'true') : undefined}
+          onClick={() => {
+            if (menuOpen) closeMenu(false);
+          }}
+        >
+          {label}
+        </RouteLink>
+      </li>
+    )),
+  ];
 
   const social = (
     <ul className="navbar__social" aria-label="Profiles">
@@ -196,7 +230,7 @@ export function Navbar({ visible }: NavbarProps) {
     >
       <nav className="navbar__inner" aria-label="Main">
         <a
-          href="#home"
+          href={sectionHref('home')}
           className="navbar__logo"
           aria-label="Charan Sai Yalla, back to top"
           onClick={(event) => scrollToSection(event, 'home')}

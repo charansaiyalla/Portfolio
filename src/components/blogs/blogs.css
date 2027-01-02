@@ -1,0 +1,546 @@
+/* ---------------------------------------------------------------------------
+   Technical Blogs: the listing and each post's page. On the portfolio's
+   white, with its ink, warm greys, cream boxes and orange accents, its
+   type (Inter Tight, JetBrains Mono for small labels) and its section
+   headers (a mono label, a heading ending in an orange dot).
+   ------------------------------------------------------------------------ */
+
+.blog-page {
+  --blog-ink: #1b1b1b;
+  --blog-body: #45413d; /* 10:1 on white: long reading */
+  --blog-muted: #6e6a66; /* 5.4:1 on white, 5.0:1 on the boxes */
+  --blog-accent: #ff4b0b;
+  --blog-accent-ink: #c2410c; /* the accent dark enough for small text: 5.2:1 */
+  --blog-box: #f7f5f2;
+  --blog-border: #e6e1db;
+  --blog-border-hover: #d2cac1;
+  --blog-sans: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --blog-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --blog-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: block;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--navbar-height) + clamp(32px, 7vh, 80px)) 0 clamp(56px, 10vh, 112px);
+  background: #ffffff;
+  color: var(--blog-ink);
+  font-family: var(--blog-sans);
+}
+
+.blog-page__inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 64px);
+}
+
+.blog-page__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Header (as in the portfolio's sections) ------------------------------ */
+
+.blog-page__label {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.blog-page__index {
+  color: var(--blog-accent);
+  letter-spacing: 0.06em;
+}
+
+.blog-page__heading {
+  margin: 12px 0 0;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.blog-page__dot {
+  color: var(--blog-accent);
+}
+
+.blogs__lead {
+  max-width: 560px;
+  margin: 14px 0 0;
+  color: var(--blog-muted);
+  font-size: clamp(1rem, 1.25vw, 1.0625rem);
+  line-height: 1.6;
+}
+
+/* ---- Search and filters -------------------------------------------------- */
+
+.blogs__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: clamp(28px, 5vh, 44px);
+}
+
+.blogs__search {
+  position: relative;
+  max-width: 520px;
+}
+
+.blogs__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  display: flex;
+  color: var(--blog-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.blogs__search-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 46px 0 46px;
+  border: 1px solid var(--blog-border);
+  border-radius: 12px;
+  background: var(--blog-box);
+  color: var(--blog-ink);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+  appearance: none;
+}
+
+.blogs__search-input::placeholder {
+  color: var(--blog-muted);
+  opacity: 1;
+}
+
+/* The browser's own clear button: the one below replaces it. */
+.blogs__search-input::-webkit-search-cancel-button,
+.blogs__search-input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.blogs__search-input:hover {
+  border-color: var(--blog-border-hover);
+}
+
+.blogs__search-input:focus-visible {
+  border-color: var(--blog-ink);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgb(27 27 27 / 0.08);
+}
+
+.blogs__search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--blog-muted);
+  transform: translateY(-50%);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.blogs__search-clear:hover {
+  background: rgb(27 27 27 / 0.06);
+  color: var(--blog-ink);
+}
+
+.blogs__search-clear:focus-visible,
+.blogs__filter:focus-visible,
+.blogs__reset:focus-visible {
+  outline: 2px solid var(--blog-accent);
+  outline-offset: 2px;
+}
+
+.blogs__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.blogs__filter {
+  flex: none;
+  padding: 8px 15px;
+  border: 1px solid var(--blog-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--blog-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.blogs__filter:hover {
+  border-color: var(--blog-border-hover);
+  color: var(--blog-ink);
+}
+
+.blogs__filter[aria-pressed='true'] {
+  border-color: var(--blog-ink);
+  background: var(--blog-ink);
+  color: #ffffff;
+}
+
+/* The count on the left, the order on the right; above the cards, so the
+   order's menu opens over them. */
+.blogs__bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: clamp(22px, 4vh, 32px) 0 14px;
+}
+
+.blogs__status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---- Order: a pill that opens a small menu (SortMenu.tsx) -------------------- */
+
+.blogs__sort {
+  position: relative;
+  flex: none;
+}
+
+.blogs__sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blog-ink);
+}
+
+.blogs__sort-label {
+  color: var(--blog-muted);
+}
+
+.blogs__sort-chevron {
+  display: flex;
+  margin-left: 2px;
+  color: var(--blog-muted);
+  transition: transform 0.25s var(--blog-ease);
+}
+
+.blogs__sort[data-open] .blogs__sort-button {
+  border-color: var(--blog-ink);
+}
+
+.blogs__sort[data-open] .blogs__sort-chevron {
+  transform: rotate(180deg);
+}
+
+.blogs__sort-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--blog-border);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px -18px rgb(27 27 27 / 0.35);
+  transform-origin: top right;
+  animation: blog-sort-in 0.2s var(--blog-ease) backwards;
+}
+
+@keyframes blog-sort-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.blogs__sort-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--blog-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  outline: none;
+  transition: background-color 0.15s ease;
+}
+
+.blogs__sort-option:hover,
+.blogs__sort-option:focus-visible {
+  background: var(--blog-box);
+}
+
+.blogs__sort-option:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--blog-accent);
+}
+
+.blogs__sort-option[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.blogs__sort-option svg {
+  color: var(--blog-accent);
+}
+
+/* ---- Cards ----------------------------------------------------------------- */
+
+.blogs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blogs__item {
+  display: flex;
+  /* backwards: hidden while it waits its turn, then nothing held once in
+     place (a held animation would put the card above the sort menu). */
+  animation: blog-card-in 0.6s var(--blog-ease) calc(var(--i, 0) * 60ms) backwards;
+}
+
+@keyframes blog-card-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* The whole card is the link. */
+.blog-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--blog-border);
+  border-radius: 16px;
+  background: var(--blog-box);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    transform 0.35s var(--blog-ease),
+    box-shadow 0.35s var(--blog-ease);
+}
+
+.blog-card:hover {
+  border-color: var(--blog-border-hover);
+  box-shadow: 0 14px 32px -20px rgb(27 27 27 / 0.35);
+  transform: translateY(-3px);
+}
+
+.blog-card:focus-visible {
+  outline: 2px solid var(--blog-accent);
+  outline-offset: 3px;
+}
+
+/* "01 / BACKEND ENGINEERING": the number in orange, as in the section
+   labels; the category, for a post on its own. */
+.blog-card__label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-right: 28px;
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.blog-card__number {
+  color: var(--blog-accent-ink);
+  letter-spacing: 0.06em;
+}
+
+.blog-card__category {
+  color: var(--blog-ink);
+}
+
+.blog-card__title {
+  margin: 12px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.blog-card__description {
+  display: -webkit-box;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: var(--blog-muted);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Kept at the bottom, so the cards of a row line up. */
+.blog-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+  color: var(--blog-muted);
+  font-family: var(--blog-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.blog-card__arrow {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  color: var(--blog-muted);
+  font-size: 15px;
+  transition:
+    color 0.25s ease,
+    transform 0.35s var(--blog-ease);
+}
+
+.blog-card:hover .blog-card__arrow {
+  color: var(--blog-accent);
+  transform: translate(2px, -2px);
+}
+
+/* ---- Nothing to show -------------------------------------------------------- */
+
+.blogs__empty {
+  padding: clamp(36px, 7vh, 64px) 24px;
+  border: 1px dashed var(--blog-border-hover);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.blogs__empty-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.blogs__empty-text {
+  margin: 8px 0 0;
+  color: var(--blog-muted);
+  font-size: 15px;
+}
+
+.blogs__reset {
+  margin-top: 20px;
+  padding: 10px 18px;
+  border: 1px solid var(--blog-ink);
+  border-radius: 999px;
+  background: var(--blog-ink);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.blogs__reset:hover {
+  border-color: var(--blog-accent);
+  background: var(--blog-accent);
+}
+
+/* ---- Phones ---------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .blogs__search {
+    max-width: none;
+  }
+
+  /* One swipeable row, running to the screen's edges. */
+  .blogs__filters {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * clamp(20px, 5vw, 64px));
+    padding: 2px clamp(20px, 5vw, 64px) 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: clamp(20px, 5vw, 64px);
+    scrollbar-width: none;
+  }
+
+  .blogs__filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Easier to tap. */
+  .blogs__filter {
+    min-height: 40px;
+  }
+
+  .blog-card {
+    padding: 20px 18px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blogs__item,
+  .blogs__sort-menu {
+    animation: none;
+  }
+
+  .blog-card,
+  .blog-card__arrow {
+    transition: none;
+  }
+
+  .blog-card:hover {
+    transform: none;
+  }
+}

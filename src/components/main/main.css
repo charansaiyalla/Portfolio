@@ -4,3 +4,9 @@
   min-height: 100dvh;
   background: #080505;
 }
+
+/* While a blog page is open (MainScreen.tsx). Its animations pause on their
+   own when out of view. */
+.main-screen[hidden] {
+  display: none;
+}

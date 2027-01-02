@@ -80,3 +80,123 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* While a blog page's code loads, and if it cannot be (App.tsx,
+   router/PageLoadBoundary.tsx). */
+.page-loading,
+.page-failed {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #ffffff;
+}
+
+.page-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #1b1b1b;
+  font-family: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.page-failed p {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.page-failed button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #1b1b1b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---- Changing page inside the blogs (router/router.ts) ----------------------
+   The whole screen slides sideways, like one long horizontal scroll: the old
+   page leaves on one side as the new one comes in on the other, together,
+   with a gentle start and a soft stop (the navbar's scroll flights ease the
+   same way). The navbar and the scroll gauge stay where they are. Between
+   the blogs and the portfolio the page changes without a slide. */
+
+:root {
+  --slide-duration: 0.85s;
+  --slide-ease: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+:root[data-slide]::view-transition-old(root),
+:root[data-slide]::view-transition-new(root) {
+  animation-duration: var(--slide-duration);
+  animation-timing-function: var(--slide-ease);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+/* Deeper (a post, the next part): the pages move left. */
+:root[data-slide='forward']::view-transition-old(root) {
+  animation-name: slide-out-to-left;
+}
+
+:root[data-slide='forward']::view-transition-new(root) {
+  animation-name: slide-in-from-right;
+}
+
+/* Back (the listing, the previous part): the pages move right. */
+:root[data-slide='back']::view-transition-old(root) {
+  animation-name: slide-out-to-right;
+}
+
+:root[data-slide='back']::view-transition-new(root) {
+  animation-name: slide-in-from-left;
+}
+
+@keyframes slide-out-to-left {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes slide-in-from-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes slide-out-to-right {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes slide-in-from-left {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* The bar and the gauge only change their highlight, quickly, in place. */
+::view-transition-group(navbar),
+::view-transition-group(scroll-progress) {
+  animation: none;
+}
+
+::view-transition-old(navbar),
+::view-transition-new(navbar),
+::view-transition-old(scroll-progress),
+::view-transition-new(scroll-progress) {
+  animation-duration: 0.3s;
+  /* Held at the end, so the old picture does not come back. */
+  animation-fill-mode: both;
+}
+
+/* A phone's screen is narrower: a shorter trip. */
+@media (max-width: 640px) {
+  :root {
+    --slide-duration: 0.7s;
+  }
+}

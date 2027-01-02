@@ -25,6 +25,8 @@ html {
   /* Above the intro (10), so the bar slides in over it as it splits, and
      above the scroll progress (11). Hidden until then. */
   z-index: 12;
+  /* Stays in place while the pages slide beneath it (index.css). */
+  view-transition-name: navbar;
   color: var(--nav-text);
   font-family: var(--nav-sans);
   visibility: hidden;

@@ -17,6 +17,10 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
  * same session the intro opens already loaded and goes straight to the split
  * (`skipLoading`); a new tab or a new browser session plays it in full.
  *
+ * Only a visit that starts on the homepage plays it: when the site is opened
+ * on another page (a blog), the homepage shows at once when reached
+ * (`skip`).
+ *
  * The homepage always opens at the top, with its cinema frame whole: the
  * browser's scroll restoration (on reload) is turned off, scrolling is locked
  * while the intro covers the page, and the page is put back at the top as the
@@ -52,9 +56,9 @@ function markLoadingSeen() {
   }
 }
 
-export function useIntroAnimation() {
+export function useIntroAnimation(skip = false) {
   const reducedMotion = usePrefersReducedMotion();
-  const [phase, setPhase] = useState<IntroPhase>('loading');
+  const [phase, setPhase] = useState<IntroPhase>(skip ? 'done' : 'loading');
   const [skipLoading] = useState(loadingSeen);
 
   useEffect(() => {
